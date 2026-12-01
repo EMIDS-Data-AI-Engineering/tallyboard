@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { PersistenceError } from "../persistence/persistenceError";
 import { InvalidPlayerNameError } from "../playerRegistry/playerName";
 
@@ -77,7 +78,7 @@ export default function PlayerNameForm({
   const describedBy = error === null ? HINT_ID : `${HINT_ID} ${ERROR_ID}`;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-4 md:p-6">
+    <form onSubmit={submit} className={`flex flex-col gap-5 ${CARD_SURFACE_CLASSES}`}>
       <h2 id={HEADING_ID} className={CARD_HEADING_CLASSES}>
         {heading}
       </h2>

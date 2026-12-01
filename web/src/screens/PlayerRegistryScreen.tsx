@@ -19,8 +19,9 @@ export default function PlayerRegistryScreen() {
   const visibleNames = filterNames(players.map((player) => player.name), query);
 
   return (
-    <Stack gap="cards">
+    <>
       <PageHeader title="Player Registry" intro="Browse, search and manage all saved players." />
+      <Stack gap="cards">
       {failed && <LoadFailedAlert />}
       <AddPlayerForm registry={registry} onRegistered={() => setLoad(loadPlayers(registry))} />
       <Input
@@ -31,6 +32,7 @@ export default function PlayerRegistryScreen() {
         onValueChange={(value) => setSearchParams(withFilterQuery(searchParams, value), { replace: true })}
       />
       <RegisteredPlayerList names={visibleNames} />
-    </Stack>
+      </Stack>
+    </>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
@@ -51,7 +52,7 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   }
 
   return (
-    <section aria-labelledby={ROSTER_HEADING_ID} className="rounded-lg border border-border bg-surface p-4 md:p-6">
+    <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
       <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
         Confirmed players
       </h2>

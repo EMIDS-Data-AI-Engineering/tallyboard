@@ -28,4 +28,18 @@ describe("Card", () => {
     expect(screen.queryByRole("heading")).toBeNull();
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  it("styles its title with the shared card heading classes", async () => {
+    await renderCard({ title: "Summary" });
+    const { CARD_HEADING_CLASSES } = await import("./cardHeading");
+
+    expect(screen.getByRole("heading", { name: "Summary" }).className).toContain(CARD_HEADING_CLASSES);
+  });
+
+  it("uses the shared card surface classes", async () => {
+    await renderCard({ title: "Summary" });
+    const { CARD_SURFACE_CLASSES } = await import("./cardSurface");
+
+    expect(screen.getByRole("region", { name: "Summary" }).className).toContain(CARD_SURFACE_CLASSES);
+  });
 });

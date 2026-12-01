@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Input, Stack } from "../components";
 import PageHeader from "../layout/PageHeader";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { createGameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { resolveGameName } from "../games/resolveGameName";
@@ -39,7 +40,7 @@ export default function CreateGameScreen() {
   return (
     <>
       <PageHeader title="Create New Game" />
-      <form onSubmit={handleSubmit} className="max-w-md rounded-lg border border-border bg-surface p-4 md:p-6">
+      <form onSubmit={handleSubmit} className={`max-w-md ${CARD_SURFACE_CLASSES}`}>
         <Stack gap="fields">
         <Input
           label="Session name"
