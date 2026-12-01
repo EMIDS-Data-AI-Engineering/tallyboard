@@ -1,10 +1,23 @@
 import { useState, type FormEvent } from "react";
+import { PersistenceError } from "../persistence/persistenceError";
 import { InvalidPlayerNameError } from "../playerRegistry/playerName";
 import type { PlayerRegistry } from "../playerRegistry/PlayerRegistry";
 
 interface AddPlayerFormProps {
   registry: PlayerRegistry;
   onRegistered: () => void;
+}
+
+const SAVE_FAILED_MESSAGE = "The player could not be saved. Check that browser storage is available and try again.";
+
+function describeFailure(failure: unknown): string {
+  if (failure instanceof InvalidPlayerNameError) {
+    return failure.message;
+  }
+  if (failure instanceof PersistenceError) {
+    return SAVE_FAILED_MESSAGE;
+  }
+  throw failure;
 }
 
 export default function AddPlayerForm({ registry, onRegistered }: AddPlayerFormProps) {
@@ -22,10 +35,7 @@ export default function AddPlayerForm({ registry, onRegistered }: AddPlayerFormP
       setValue("");
       onRegistered();
     } catch (failure) {
-      if (!(failure instanceof InvalidPlayerNameError)) {
-        throw failure;
-      }
-      setError(failure.message);
+      setError(describeFailure(failure));
     }
   }
 
