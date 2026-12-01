@@ -26,14 +26,26 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   const navigate = useNavigate();
   const [session, setSession] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
+  const [focusName, setFocusName] = useState<string | null>(null);
   const { roster } = session;
 
+  function startEditing(name: string) {
+    setFocusName(null);
+    setEditing(name);
+  }
+
+  function stopEditing(returnFocusTo: string) {
+    setEditing(null);
+    setFocusName(returnFocusTo);
+  }
+
   function rename(from: string, rawName: string) {
-    const renamed = withRoster(session, renameRosterPlayer(roster, from, rawName));
+    const renamedRoster = renameRosterPlayer(roster, from, rawName);
+    const renamed = withRoster(session, renamedRoster);
     store.save(renamed);
     registry.registerPlayer(rawName);
     setSession(renamed);
-    setEditing(null);
+    stopEditing(renamedRoster[roster.indexOf(from)]);
   }
 
   return (
@@ -45,13 +57,14 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
       {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
       <ConfirmedRosterGrid
         names={roster}
-        onEdit={setEditing}
+        onEdit={startEditing}
+        focusName={focusName}
         renderEditor={(name) =>
           name === editing ? (
             <RenamePlayerForm
               currentName={name}
               onRename={(rawName) => rename(name, rawName)}
-              onCancel={() => setEditing(null)}
+              onCancel={() => stopEditing(name)}
             />
           ) : null
         }
