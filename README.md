@@ -81,7 +81,7 @@ The current round is 1, or the highest round already scored; nothing advances ro
 
 The shared text `Input` outlines its field with the `secondary` token (#7B4FB8, above 3:1 on surface) rather than `border` (1.35:1), per WCAG 1.4.11.
 
-**Live layout check (pending, person-run; no browser in the build environment):** 1440, 768, 375 and 375x500 widths are not yet verified in a browser. Automated jest-axe checks cover the form and the overwrite panel.
+**Live layout check (run).** Headless Chromium (driven over CDP) against `vite preview` of the production build, with a seeded four-player game, at 1440x900, 768x1024, 375x812 and 375x500, on `/games/:id/score?player=Yuna` (no existing score) and `?player=Priya` (existing score, overwrite panel open). Results: no horizontal overflow at any width (`scrollWidth` equals `clientWidth`); the page shows one h1, 'Score Entry'; **Confirm score**, **Yes, overwrite** and **Cancel** are each 44px tall; the overwrite panel opens below the form and takes focus on **Yes, overwrite**; at 375x500 the page is taller than the viewport (627px) and scrolls, and both panel buttons are fully in view once scrolled to the bottom, so nothing is clipped. Confirming -7 for a player with no score saved and returned to the Scoreboard showing total -7. Automated jest-axe checks also cover the form and the overwrite panel.
 
 ## App shell and brand
 
