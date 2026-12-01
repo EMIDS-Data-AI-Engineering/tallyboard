@@ -50,7 +50,7 @@ Run `npm run dev` in `web/` and open `/gallery.html` (dev server only). Check at
 
 `web/src/screens/CreateGameScreen.tsx` is the route at `/games/new`. The session-name input is focused on load. A blank or whitespace-only name becomes `Game YYYY-MM-DD HH:mm` (local time); names are trimmed and limited to 60 characters, and a longer name shows an alert and stores nothing. On success the session `{id, name, createdAt}` is saved under `tallyboard.game:<id>` through the `LocalStore` port (`web/src/games`) and the host lands on `/games/<id>/players`. A failed save shows an alert and stays on the screen. Storage is local-only until TAL-19 adds backend sync. The design's rounds, templates, suggestions and recent-sessions panels are not built because no criterion needs them.
 
-**Viewport checks.** Not yet run in a live browser at 1440, 768, 375 and 375x500; the layout is a single narrow column with no centring.
+**Viewport checks.** Layout is a single narrow column with no centring. Error text uses the `danger` token (#b91c1c on white, 6.47:1, above the 4.5:1 minimum). Live-browser checks at 1440, 768, 375 and 375x500 are still to be done by a person.
 
 ## Player registry
 

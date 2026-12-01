@@ -47,7 +47,7 @@ export default function CreateGameScreen() {
           placeholder="Leave blank to use the date and time"
         />
         {problem && (
-          <p role="alert" className="text-sm font-semibold text-error">
+          <p role="alert" className="text-sm font-semibold text-danger">
             {problem}
           </p>
         )}
