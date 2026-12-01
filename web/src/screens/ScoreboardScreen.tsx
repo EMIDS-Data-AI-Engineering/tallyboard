@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
+import { Stack } from "../components/Stack";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
+import { isGameActive } from "../games/completeGame";
+import { playerStandings } from "../games/playerStandings";
 import { useGameSetup } from "../games/GameSetupContext";
 import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { scoreEntryPath } from "../routes/routePaths";
+import EndGameAction from "./EndGameAction";
+import PlayerScoreGrid from "./PlayerScoreGrid";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import { loadGameSession } from "./loadGameSession";
 import RenamePlayerForm from "./RenamePlayerForm";
 
 const ROSTER_HEADING_ID = "confirmed-players-heading";
+const STANDINGS_HEADING_ID = "live-standings-heading";
 
 function countLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;
@@ -23,11 +29,16 @@ function Notice({ message }: { message: string }) {
   return <p className="text-text-muted">{message}</p>;
 }
 
-function RosterSection({ initial, gameId }: { initial: GameSession; gameId: string }) {
+interface RosterSectionProps {
+  session: GameSession;
+  onSessionChange: (session: GameSession) => void;
+  gameId: string;
+}
+
+function RosterSection({ session, onSessionChange, gameId }: RosterSectionProps) {
   const { store } = useGameSetup();
   const registry = usePlayerRegistry();
   const navigate = useNavigate();
-  const [session, setSession] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
   const [focusName, setFocusName] = useState<string | null>(null);
   const { roster } = session;
@@ -47,7 +58,7 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
     const renamed = withRoster(session, renamedRoster);
     store.save(renamed);
     registry.registerPlayer(rawName);
-    setSession(renamed);
+    onSessionChange(renamed);
     stopEditing(renamedRoster[roster.indexOf(from)]);
   }
 
@@ -79,6 +90,29 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   );
 }
 
+function StandingsSection({ session }: { session: GameSession }) {
+  return (
+    <section aria-labelledby={STANDINGS_HEADING_ID}>
+      <h2 id={STANDINGS_HEADING_ID} className={`mb-4 ${CARD_HEADING_CLASSES}`}>
+        Live standings
+      </h2>
+      {!isGameActive(session) && <Notice message="This game has ended." />}
+      <PlayerScoreGrid standings={playerStandings(session)} />
+    </section>
+  );
+}
+
+function ScoreboardContent({ initial, gameId }: { initial: GameSession; gameId: string }) {
+  const [session, setSession] = useState(initial);
+  return (
+    <Stack gap="cards">
+      <RosterSection session={session} onSessionChange={setSession} gameId={gameId} />
+      <StandingsSection session={session} />
+      {isGameActive(session) && <EndGameAction session={session} />}
+    </Stack>
+  );
+}
+
 export default function ScoreboardScreen() {
   const { gameId = "" } = useParams();
   const { store } = useGameSetup();
@@ -93,7 +127,7 @@ export default function ScoreboardScreen() {
           The game could not be loaded. Check that browser storage is available and try again.
         </p>
       )}
-      {loaded.status === "found" && <RosterSection initial={loaded.session} gameId={gameId} />}
+      {loaded.status === "found" && <ScoreboardContent initial={loaded.session} gameId={gameId} />}
     </>
   );
 }

@@ -3,6 +3,15 @@ export interface GameSession {
   name: string;
   createdAt: string;
   roster: readonly string[];
+  scores: readonly ScoreEntry[];
+  /** ISO time the game was ended; null while the game is active. */
+  completedAt: string | null;
+}
+
+export interface ScoreEntry {
+  player: string;
+  round: number;
+  points: number;
 }
 
 interface NewGameSession {
@@ -19,7 +28,7 @@ export class InvalidGameSessionError extends Error {
 }
 
 export function createGameSession({ id, name, clock }: NewGameSession): GameSession {
-  return { id, name, createdAt: clock().toISOString(), roster: [] };
+  return { id, name, createdAt: clock().toISOString(), roster: [], scores: [], completedAt: null };
 }
 
 export function withRoster(session: GameSession, roster: readonly string[]): GameSession {
@@ -42,7 +51,29 @@ function readRoster(record: Record<string, unknown>): readonly string[] {
   return roster;
 }
 
-/** Reads a stored record; a record written before rosters existed has an empty roster. */
+function isScoreEntry(entry: unknown): entry is ScoreEntry {
+  if (typeof entry !== "object" || entry === null) return false;
+  const { player, round, points } = entry as Record<string, unknown>;
+  return typeof player === "string" && typeof round === "number" && typeof points === "number";
+}
+
+function readScores(record: Record<string, unknown>): readonly ScoreEntry[] {
+  const scores = record.scores ?? [];
+  if (!Array.isArray(scores) || !scores.every(isScoreEntry)) {
+    throw new InvalidGameSessionError("scores must be a list of player, round and points entries");
+  }
+  return scores;
+}
+
+function readCompletedAt(record: Record<string, unknown>): string | null {
+  const completedAt = record.completedAt ?? null;
+  if (completedAt !== null && typeof completedAt !== "string") {
+    throw new InvalidGameSessionError("completedAt must be text or empty");
+  }
+  return completedAt;
+}
+
+/** Reads a stored record; a record written before rosters or scores existed has an empty roster, no scores and is active. */
 export function parseGameSession(stored: unknown): GameSession {
   if (typeof stored !== "object" || stored === null || Array.isArray(stored)) {
     throw new InvalidGameSessionError("expected an object");
@@ -53,5 +84,7 @@ export function parseGameSession(stored: unknown): GameSession {
     name: requireText(record, "name"),
     createdAt: requireText(record, "createdAt"),
     roster: readRoster(record),
+    scores: readScores(record),
+    completedAt: readCompletedAt(record),
   };
 }
