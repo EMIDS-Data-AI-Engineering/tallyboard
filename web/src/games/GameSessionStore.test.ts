@@ -51,7 +51,7 @@ describe("in-memory game session store", () => {
 });
 
 describe("local game session store find", () => {
-  const SESSION_WITH_ROSTER = { ...SESSION, roster: ["Sofia", "Player One"], scores: [], completedAt: null };
+  const SESSION_WITH_ROSTER = { ...SESSION, roster: ["Sofia", "Player One"] };
 
   it("local store finds a saved session with its roster", async () => {
     const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);

@@ -83,8 +83,8 @@ Every screen renders inside `web/src/layout/AppLayout.tsx`: a skip link, the Tal
 
 ## Scoreboard: live standings and End Game
 
-`/games/:gameId` shows a 'Live standings' section under 'Confirmed players': one card per roster player, in roster order, with their cumulative total (0 until a score is entered). Cards are one column on mobile and three from 48rem; long names wrap rather than truncate. A red **End Game** button (at least 44px tall) sits below the cards; it saves the game with a `completedAt` time and opens `/games/:gameId/summary` (still a placeholder). If saving fails the button stays and an alert shows. A completed game shows 'This game has ended.' and no End Game button. There is no confirmation step before ending.
+`/games/:gameId` shows a 'Live standings' section under 'Confirmed players': one card per roster player, in roster order, with their cumulative total (0 until a score is entered). Cards are one column on mobile and three from 48rem; long names wrap rather than truncate. A red **End Game** button (at least 44px tall) sits below the cards; it saves the game with a `completedAt` time and opens `/games/:gameId/summary` (still a placeholder). If saving fails the button stays and an alert shows. A completed game shows 'This game has ended.', no End Game button, no Begin Game button and no Edit buttons on the roster. There is no confirmation step before ending.
 
 Scores are keyed by player name, so renaming a player who already has scores would orphan them.
 
-**Live layout check.** Not yet run in a browser: it still needs a person to confirm no horizontal overflow (`scrollWidth <= clientWidth`) at 1440, 768, 375 and 375x500. Automated checks cover classes and jest-axe only.
+**Live layout check.** Not run: no browser is installed in the build environment, so this still needs a person: it still needs a person to confirm no horizontal overflow (`scrollWidth <= clientWidth`) at 1440, 768, 375 and 375x500. Automated checks cover classes and jest-axe only.

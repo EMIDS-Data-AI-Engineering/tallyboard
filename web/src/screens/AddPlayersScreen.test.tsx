@@ -94,7 +94,7 @@ describe("Add Players screen", () => {
 
   it("AC1 confirming the roster saves it on the game and the Scoreboard shows every name", async () => {
     const { sessionStore } = await openWithPlayers(["Sofia", "Player One"]);
-    sessionStore.save({ id: SAMPLE_GAME_ID, name: "Friday", createdAt: "2026-01-05T09:07:00.000Z", roster: [], scores: [], completedAt: null });
+    sessionStore.save({ id: SAMPLE_GAME_ID, name: "Friday", createdAt: "2026-01-05T09:07:00.000Z", roster: [] });
 
     fireEvent.click(player("Sofia"));
     fireEvent.click(player("Player One"));

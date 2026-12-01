@@ -41,14 +41,20 @@ function StandingsSection({ session }: { session: GameSession }) {
   );
 }
 
-function RosterSection({ initial, gameId }: { initial: GameSession; gameId: string }) {
+interface RosterSectionProps {
+  session: GameSession;
+  gameId: string;
+  onRename: (renamed: GameSession) => void;
+}
+
+function RosterSection({ session, gameId, onRename }: RosterSectionProps) {
   const { store } = useGameSetup();
   const registry = usePlayerRegistry();
   const navigate = useNavigate();
-  const [session, setSession] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
   const [focusName, setFocusName] = useState<string | null>(null);
   const { roster } = session;
+  const playable = isGameActive(session);
 
   function startEditing(name: string) {
     setFocusName(null);
@@ -65,36 +71,46 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
     const renamed = withRoster(session, renamedRoster);
     store.save(renamed);
     registry.registerPlayer(rawName);
-    setSession(renamed);
+    onRename(renamed);
     stopEditing(renamedRoster[roster.indexOf(from)]);
   }
 
   return (
-    <Stack gap="cards">
-      <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
-        <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
-          Confirmed players
-        </h2>
-        <p className="mb-4 mt-1 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
-        {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
-        <ConfirmedRosterGrid
-          names={roster}
-          onEdit={startEditing}
-          focusName={focusName}
-          renderEditor={(name) =>
-            name === editing ? (
-              <RenamePlayerForm
-                currentName={name}
-                onRename={(rawName) => rename(name, rawName)}
-                onCancel={() => stopEditing(name)}
-              />
-            ) : null
-          }
-        />
+    <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
+      <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
+        Confirmed players
+      </h2>
+      <p className="mb-4 mt-1 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
+      {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
+      <ConfirmedRosterGrid
+        names={roster}
+        onEdit={playable ? startEditing : undefined}
+        focusName={focusName}
+        renderEditor={(name) =>
+          name === editing ? (
+            <RenamePlayerForm
+              currentName={name}
+              onRename={(rawName) => rename(name, rawName)}
+              onCancel={() => stopEditing(name)}
+            />
+          ) : null
+        }
+      />
+      {playable && (
         <Button className="mt-6" disabled={!canConfirmRoster(roster)} onClick={() => navigate(scoreEntryPath(gameId))}>
           Begin Game
         </Button>
-      </section>
+      )}
+    </section>
+  );
+}
+
+function ScoreboardContent({ initial, gameId }: { initial: GameSession; gameId: string }) {
+  const [session, setSession] = useState(initial);
+
+  return (
+    <Stack gap="cards">
+      <RosterSection session={session} gameId={gameId} onRename={setSession} />
       <StandingsSection session={session} />
       {isGameActive(session) && <EndGameAction session={session} />}
     </Stack>
@@ -115,7 +131,7 @@ export default function ScoreboardScreen() {
           The game could not be loaded. Check that browser storage is available and try again.
         </p>
       )}
-      {loaded.status === "found" && <RosterSection initial={loaded.session} gameId={gameId} />}
+      {loaded.status === "found" && <ScoreboardContent initial={loaded.session} gameId={gameId} />}
     </>
   );
 }
