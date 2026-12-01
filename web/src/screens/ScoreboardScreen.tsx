@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
+import { CARD_HEADING_CLASSES } from "../components/cardHeading";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
+import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster";
@@ -49,11 +52,11 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   }
 
   return (
-    <section aria-labelledby={ROSTER_HEADING_ID} className="rounded-lg border border-border bg-surface p-6">
-      <h2 id={ROSTER_HEADING_ID} className="font-heading text-lg font-bold">
+    <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
+      <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
         Confirmed players
       </h2>
-      <p className="mb-4 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
+      <p className="mb-4 mt-1 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
       {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
       <ConfirmedRosterGrid
         names={roster}
@@ -83,7 +86,7 @@ export default function ScoreboardScreen() {
 
   return (
     <>
-      <h1>Scoreboard</h1>
+      <PageHeader title="Scoreboard" />
       {loaded.status === "missing" && <Notice message="Game not found." />}
       {loaded.status === "unreadable" && (
         <p role="alert" className="text-danger">

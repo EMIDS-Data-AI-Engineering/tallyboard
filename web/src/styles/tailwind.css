@@ -21,4 +21,35 @@
   --font-sans: Inter, system-ui, sans-serif;
   --font-heading: Nunito, system-ui, sans-serif;
   --breakpoint-md: 48rem;
+  --container-content: 75rem;
+}
+
+/* Self-hosted variable fonts (OFL, see fonts/). Latin subset. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/nunito-latin.woff2") format("woff2");
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
 }

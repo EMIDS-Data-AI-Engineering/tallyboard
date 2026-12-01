@@ -1,7 +1,9 @@
+import PageHeader from "../layout/PageHeader";
+
 interface PlaceholderScreenProps {
   title: string;
 }
 
 export default function PlaceholderScreen({ title }: PlaceholderScreenProps) {
-  return <h1>{title}</h1>;
+  return <PageHeader title={title} />;
 }
