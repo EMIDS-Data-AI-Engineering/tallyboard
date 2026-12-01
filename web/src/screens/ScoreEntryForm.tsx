@@ -9,6 +9,7 @@ export const SAVE_FAILED_MESSAGE = "The score could not be saved. Check that bro
 const OVERWRITE_TITLE_ID = "overwrite-title";
 
 export interface ScoreEntryFormProps {
+  player: string;
   round: number;
   existingPoints: number | null;
   /** Total the player would have after the new value replaces the existing one. */
@@ -17,14 +18,14 @@ export interface ScoreEntryFormProps {
   onSave: (points: number) => boolean;
 }
 
-function OverwritePanel(props: { old: number; next: number; total: number; onYes: () => void; onCancel: () => void }) {
+function OverwritePanel(props: { player: string; round: number; old: number; next: number; total: number; onYes: () => void; onCancel: () => void }) {
   return (
     <div role="group" aria-labelledby={OVERWRITE_TITLE_ID} className="mt-6 rounded-md border-2 border-primary bg-surface p-4">
       <p id={OVERWRITE_TITLE_ID} className="font-bold text-text">
         Overwrite existing score?
       </p>
       <p className="mt-2 text-text">
-        {`This player already has ${props.old}. Saving replaces it with ${props.next}, and the new total is ${props.total}.`}
+        {props.player} already has <strong>{props.old}</strong> for Round {props.round}. Saving will replace it with {props.next}. New total would be {props.total}.
       </p>
       <div className="mt-4 flex gap-4">
         <Button className="min-h-11" onClick={props.onYes}>
@@ -38,7 +39,7 @@ function OverwritePanel(props: { old: number; next: number; total: number; onYes
   );
 }
 
-export default function ScoreEntryForm({ round, existingPoints, totalAfter, onSave }: ScoreEntryFormProps) {
+export default function ScoreEntryForm({ player, round, existingPoints, totalAfter, onSave }: ScoreEntryFormProps) {
   const [raw, setRaw] = useState(existingPoints === null ? "" : String(existingPoints));
   const [invalid, setInvalid] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -95,6 +96,8 @@ export default function ScoreEntryForm({ round, existingPoints, totalAfter, onSa
       )}
       {pending !== null && existingPoints !== null && (
         <OverwritePanel
+          player={player}
+          round={round}
           old={existingPoints}
           next={pending}
           total={totalAfter(pending)}

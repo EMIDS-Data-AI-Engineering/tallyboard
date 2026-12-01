@@ -34,7 +34,7 @@ export function Input({ label, labelId, onValueChange, onIntegerChange, onChange
         type="text"
         pattern={onIntegerChange ? INTEGER_PATTERN : undefined}
         className={joinClasses(
-          "rounded-md border border-border bg-surface px-3 py-2 text-text",
+          "rounded-md border border-secondary bg-surface px-3 py-2 text-text",
           FOCUS_RING_CLASSES,
           className,
         )}

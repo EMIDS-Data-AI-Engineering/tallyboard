@@ -54,7 +54,7 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
         <p className="text-text-muted">Round {round}</p>
       </Card>
       <Card>
-        <ScoreEntryForm round={round} existingPoints={existing} totalAfter={totalAfter} onSave={save} />
+        <ScoreEntryForm player={player} round={round} existingPoints={existing} totalAfter={totalAfter} onSave={save} />
       </Card>
     </Stack>
   );

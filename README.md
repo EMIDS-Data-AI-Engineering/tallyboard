@@ -79,7 +79,9 @@ stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-1
 
 The current round is 1, or the highest round already scored; nothing advances rounds yet (TAL-16 replaces `currentRound`). Scores are keyed by player name, so renaming a player who has scores orphans them.
 
-**Live layout check (pending, person-run):** 1440, 768, 375 and 375x500 widths are not yet verified in a browser. Automated jest-axe checks cover the form and the overwrite panel.
+The shared text `Input` outlines its field with the `secondary` token (#7B4FB8, above 3:1 on surface) rather than `border` (1.35:1), per WCAG 1.4.11.
+
+**Live layout check (pending, person-run; no browser in the build environment):** 1440, 768, 375 and 375x500 widths are not yet verified in a browser. Automated jest-axe checks cover the form and the overwrite panel.
 
 ## App shell and brand
 
