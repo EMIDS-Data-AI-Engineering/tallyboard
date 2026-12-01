@@ -11,7 +11,13 @@ const catalogModule = "../../src/savedGames/SavedGameCatalog";
 const registryContextModule = "../../src/playerRegistry/PlayerRegistryContext";
 const storedRegistryModule = "../../src/playerRegistry/storedPlayerRegistry";
 
+const gameSetupContextModule = "../../src/games/GameSetupContext";
+const gameSessionStoreModule = "../../src/games/GameSessionStore";
+
 export const SAMPLE_GAME_ID = "game-1";
+/** The id every game created through renderAt receives. */
+export const CREATED_GAME_ID = "created-game-1";
+const FIXED_NOW = new Date(2026, 0, 5, 9, 7);
 
 export const SCREEN_EXPECTATIONS: ReadonlyArray<readonly [string, string]> = [
   ["Home", "/"],
@@ -43,6 +49,18 @@ async function withPlayerRegistry(store: LocalStore, children: ReactElement): Pr
   }
 }
 
+async function withGameSetup(children: ReactElement): Promise<ReactElement> {
+  try {
+    const { GameSetupProvider } = await import(/* @vite-ignore */ gameSetupContextModule);
+    const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ gameSessionStoreModule);
+    const setup = { store: createInMemoryGameSessionStore(), clock: () => FIXED_NOW, generateId: () => CREATED_GAME_ID };
+    return createElement(GameSetupProvider, setup, children);
+  } catch {
+    // Games modules not built yet: render without a provider so unrelated route tests keep running.
+    return children;
+  }
+}
+
 export async function renderAt(
   path: string,
   savedGames: readonly unknown[] = [],
@@ -55,6 +73,6 @@ export async function renderAt(
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const catalog = inMemorySavedGameCatalog(savedGames);
   const routed = createElement(SavedGameCatalogProvider, { catalog }, createElement(RouterProvider, { router }));
-  const view = render(await withPlayerRegistry(store, routed));
+  const view = render(await withGameSetup(await withPlayerRegistry(store, routed)));
   return { router, store, ...view };
 }

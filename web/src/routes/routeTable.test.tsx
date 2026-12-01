@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderAt, SCREEN_EXPECTATIONS } from "../../tests/support/routing";
+import { CREATED_GAME_ID, renderAt, SCREEN_EXPECTATIONS } from "../../tests/support/routing";
 
 afterEach(cleanup);
 
@@ -98,5 +98,17 @@ describe("route table: Home navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: /View Saved Games/ }));
 
     expect(router.state.location.pathname).toBe("/games");
+  });
+});
+
+describe("route table: Create New Game", () => {
+  it("lands on the Add Players screen for the new session after creating a game", async () => {
+    const { router } = await renderAt("/games/new");
+
+    fireEvent.change(screen.getByLabelText("Session name"), { target: { value: "Friday Rummy" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create & add players" }));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Add Players" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/games/${CREATED_GAME_ID}/players`);
   });
 });
