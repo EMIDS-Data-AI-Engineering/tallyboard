@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Input } from "../components";
+import { Button, Input, Stack } from "../components";
+import PageHeader from "../layout/PageHeader";
 import { createGameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { resolveGameName } from "../games/resolveGameName";
@@ -36,9 +37,10 @@ export default function CreateGameScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-text">Create New Game</h1>
-      <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4 rounded-lg border border-border bg-surface p-4">
+    <>
+      <PageHeader title="Create New Game" />
+      <form onSubmit={handleSubmit} className="max-w-md rounded-lg border border-border bg-surface p-4 md:p-6">
+        <Stack gap="fields">
         <Input
           label="Session name"
           value={rawName}
@@ -57,7 +59,8 @@ export default function CreateGameScreen() {
             Cancel
           </Button>
         </div>
+        </Stack>
       </form>
-    </div>
+    </>
   );
 }

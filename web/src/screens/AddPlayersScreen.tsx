@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
+import { Stack } from "../components/Stack";
+import PageHeader from "../layout/PageHeader";
 import { addRosterPlayer, canConfirmRoster, toggleRosterPlayer, type SessionRoster } from "../gameSetup/sessionRoster";
 import { useGameSetup } from "../games/GameSetupContext";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
@@ -40,11 +42,10 @@ export default function AddPlayersScreen() {
 
   return (
     <>
-      <h1>Add Players</h1>
-      <p className="text-text-muted">Tap a returning player to add them instantly, or type a new name below.</p>
+      <PageHeader title="Add Players" intro="Tap a returning player to add them instantly, or type a new name below." />
       {failed && <LoadFailedAlert />}
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[320px_1fr] md:items-start">
+        <Stack gap="cards">
           <SelectablePlayerList
             names={registeredNames}
             selectedNames={roster}
@@ -54,7 +55,7 @@ export default function AddPlayersScreen() {
             registeredNames={registeredNames}
             onAdd={(name) => setRoster((current) => addRosterPlayer(current, name))}
           />
-        </div>
+        </Stack>
         <SessionRosterList
           names={roster}
           onRemove={(name) => setRoster((current) => toggleRosterPlayer(current, name))}

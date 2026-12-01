@@ -72,3 +72,11 @@ stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-1
 **Contrast (computed, WCAG relative luminance, light palette on the surface colour #FFFFFF).** text 16.46:1, text-muted 6.67:1, on-primary on primary 5.87:1, danger 6.54:1, and the Edit button's secondary border (#7B4FB8) is above 3:1. The plain `border` token measures only 1.35:1, so it is used on the non-interactive chip outline but not on any control boundary.
 
 **Live layout check (person-run, 1 Dec 2026, headless Microsoft Edge).** Full flow at 375x812: create a game, select 3 players, add a new player, confirm; the Scoreboard shows all 4, a duplicate rename is refused, a rename is saved, and Begin Game goes to `/games/<id>/score`. A 12-player roster at 1440x900 (6 columns), 768x1024 (4 columns), 375x812 and 375x500 (1 column) has no horizontal overflow, no clipped controls, and every chip is reachable. Automated jest-axe checks cover the list and edit states.
+
+## App shell and brand
+
+Every screen renders inside `web/src/layout/AppLayout.tsx`: a skip link, the Tallyboard header (brand link and "New game" action), and a centred content well (`max-w-content`, 75rem). Brand styles load from the app entry (`main.tsx`, `gallery.tsx`), not the component library.
+
+- Fonts: Inter (body) and Nunito (headings) are self-hosted woff2 files in `web/src/styles/fonts/` (OFL licences alongside), with system-ui fallbacks. No font package is used.
+- Spacing: screens use `PageHeader` and `Stack` (`cards` gap-6, `sections` gap-10, `fields` gap-5) rather than picking their own gaps; card headings share `CARD_HEADING_CLASSES`.
+- The layout is a `min-h-dvh` flex column with no centring, so fitting pages do not scroll and short viewports scroll instead of clipping. The unit suite asserts classes and CSS source only; viewport checks (1440x900, 768x1024, 375x812, 375x500) need a live browser via `vite preview`.
