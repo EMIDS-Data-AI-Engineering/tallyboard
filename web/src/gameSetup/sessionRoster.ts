@@ -1,4 +1,4 @@
-import { playerNameKey } from "../playerRegistry/playerName";
+import { normalisePlayerName, playerNameKey } from "../playerRegistry/playerName";
 
 export type SessionRoster = readonly string[];
 
@@ -19,4 +19,32 @@ export function canConfirmRoster(roster: SessionRoster): boolean {
 export function addRosterPlayer(roster: SessionRoster, name: string): SessionRoster {
   const key = playerNameKey(name);
   return roster.some((member) => playerNameKey(member) === key) ? roster : [...roster, name];
+}
+
+export class DuplicatePlayerNameError extends Error {
+  constructor(name: string) {
+    super(`${name} is already on the roster.`);
+    this.name = "DuplicatePlayerNameError";
+  }
+}
+
+export class PlayerNotOnRosterError extends Error {
+  constructor(name: string) {
+    super(`${name} is not on the roster.`);
+    this.name = "PlayerNotOnRosterError";
+  }
+}
+
+/** Corrects one player's name in place. Throws on a blank name, a name another player has, or an unknown player. */
+export function renameRosterPlayer(roster: SessionRoster, from: string, rawTo: string): SessionRoster {
+  if (!isOnRoster(roster, from)) {
+    throw new PlayerNotOnRosterError(from);
+  }
+  const corrected = normalisePlayerName(rawTo);
+  const key = playerNameKey(corrected);
+  const clashes = roster.some((member) => member !== from && playerNameKey(member) === key);
+  if (clashes) {
+    throw new DuplicatePlayerNameError(corrected);
+  }
+  return roster.map((member) => (member === from ? corrected : member));
 }
