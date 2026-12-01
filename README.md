@@ -87,4 +87,4 @@ Every screen renders inside `web/src/layout/AppLayout.tsx`: a skip link, the Tal
 
 Scores are keyed by player name, so renaming a player who already has scores would orphan them.
 
-**Live layout check.** Not run: no browser was available in the build environment, so no result is claimed. It still needs a person (headless Chromium against `vite preview`) to confirm it still needs a person to confirm no horizontal overflow (`scrollWidth <= clientWidth`) at 1440, 768, 375 and 375x500. Automated checks cover classes and jest-axe only.
+**Live layout check.** Not run: no browser was available in the build environment, so no result is claimed. It still needs a person (headless Chromium against `vite preview`) to confirm no horizontal overflow (`scrollWidth <= clientWidth`) at 1440, 768, 375 and 375x500. Automated checks cover classes and jest-axe only.
