@@ -98,3 +98,98 @@ describe("Add Players screen", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 });
+
+const REGISTRY_KEY = "tallyboard.player-registry.v1";
+const nameInput = () => screen.getByLabelText(/^player name/i) as HTMLInputElement;
+const addNewPlayerButton = () => screen.getByRole("button", { name: "Add new player to session" });
+const storedNames = (store: { read(key: string): unknown }) => (store.read(REGISTRY_KEY) ?? []) as string[];
+
+function typeName(name: string) {
+  fireEvent.change(nameInput(), { target: { value: name } });
+}
+
+function addNewPlayer(name: string) {
+  typeName(name);
+  fireEvent.click(addNewPlayerButton());
+}
+
+async function confirmSession() {
+  await act(async () => fireEvent.click(confirmButton()));
+}
+
+describe("Add Players screen inline new player", () => {
+  it("AC1 typing a new name and pressing Add puts it on the session roster without leaving the screen", async () => {
+    const { router } = await openWithPlayers(["Sofia"]);
+
+    addNewPlayer("Jane Doe");
+
+    expect(rosterNames()).toEqual(["Jane Doe"]);
+    expect(router.state.location.pathname).toBe(ADD_PLAYERS_PATH);
+    expect(nameInput().value).toBe("");
+  });
+
+  it("AC1 pressing Enter in the new-player input adds the player to the roster", async () => {
+    await openWithPlayers([]);
+
+    typeName("Jane Doe");
+    fireEvent.submit(nameInput().closest("form") as HTMLFormElement);
+
+    expect(rosterNames()).toEqual(["Jane Doe"]);
+  });
+
+  it("AC1 the extended Add Players screen has no axe violations", async () => {
+    const { axe } = await import("jest-axe");
+    const { container } = await openWithPlayers(["Sofia"]);
+    addNewPlayer("Jane Doe");
+    addNewPlayer(" ");
+
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("AC2 confirming the session saves the new player to the registry", async () => {
+    const { store, router } = await openWithPlayers(["Sofia"]);
+
+    addNewPlayer("Jane Doe");
+    await confirmSession();
+
+    expect(storedNames(store).sort()).toEqual(["Jane Doe", "Sofia"]);
+    expect(router.state.location.pathname).toBe(`/games/${SAMPLE_GAME_ID}`);
+  });
+
+  it("AC2 a new player is not saved to the registry before the session is confirmed", async () => {
+    const { store } = await openWithPlayers(["Sofia"]);
+
+    addNewPlayer("Jane Doe");
+
+    expect(storedNames(store)).toEqual(["Sofia"]);
+  });
+
+  it("AC3 submitting an empty name shows an inline validation message and leaves the roster unchanged", async () => {
+    await openWithPlayers(["Sofia"]);
+
+    fireEvent.click(addNewPlayerButton());
+
+    expect(screen.getByRole("alert").textContent).not.toBe("");
+    expect(rosterNames()).toEqual([]);
+    expect(confirmButton().disabled).toBe(true);
+  });
+
+  it("AC3 submitting a whitespace-only name is refused inline", async () => {
+    await openWithPlayers([]);
+
+    addNewPlayer("   ");
+
+    expect(screen.getByRole("alert").textContent).not.toBe("");
+    expect(rosterNames()).toEqual([]);
+  });
+
+  it("AC4 a name matching a registry entry case-insensitively reuses the stored spelling and creates no duplicate after confirm", async () => {
+    const { store } = await openWithPlayers(["Sofia"]);
+
+    addNewPlayer("sOFIA");
+    expect(rosterNames()).toEqual(["Sofia"]);
+    await confirmSession();
+
+    expect(storedNames(store)).toEqual(["Sofia"]);
+  });
+});

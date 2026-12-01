@@ -44,4 +44,16 @@ describe("session roster", () => {
     expect(canConfirmRoster([])).toBe(false);
     expect(canConfirmRoster(["Sofia"])).toBe(true);
   });
+
+  it("AC1 addRosterPlayer appends a new name to the roster", async () => {
+    const { addRosterPlayer } = await loadRoster();
+
+    expect(addRosterPlayer(["Sofia"], "Jane Doe")).toEqual(["Sofia", "Jane Doe"]);
+  });
+
+  it("AC4 addRosterPlayer ignores a name already on the roster in different casing", async () => {
+    const { addRosterPlayer } = await loadRoster();
+
+    expect(addRosterPlayer(["Sofia"], "SOFIA")).toEqual(["Sofia"]);
+  });
 });

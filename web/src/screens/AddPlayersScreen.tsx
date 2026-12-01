@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
-import { canConfirmRoster, toggleRosterPlayer, type SessionRoster } from "../gameSetup/sessionRoster";
+import { addRosterPlayer, canConfirmRoster, toggleRosterPlayer, type SessionRoster } from "../gameSetup/sessionRoster";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
+import { PersistenceError } from "../persistence/persistenceError";
 import { ROUTE_PATHS } from "../routes/routePaths";
 import { loadPlayers } from "./loadPlayers";
 import LoadFailedAlert from "./LoadFailedAlert";
+import NewPlayerCard from "./NewPlayerCard";
+import { registerRoster } from "./registerRoster";
 import SelectablePlayerList from "./SelectablePlayerList";
 import SessionRosterList from "./SessionRosterList";
 
@@ -15,21 +18,49 @@ export default function AddPlayersScreen() {
   const navigate = useNavigate();
   const [{ players, failed }] = useState(() => loadPlayers(registry));
   const [roster, setRoster] = useState<SessionRoster>([]);
-  const confirmRoster = () => navigate(generatePath(ROUTE_PATHS.scoreboard, { gameId: gameId ?? "" }));
+  const [saveFailed, setSaveFailed] = useState(false);
+  const registeredNames = players.map((player) => player.name);
+
+  function confirmRoster() {
+    try {
+      registerRoster(registry, roster);
+    } catch (failure) {
+      if (!(failure instanceof PersistenceError)) {
+        throw failure;
+      }
+      setSaveFailed(true);
+      return;
+    }
+    navigate(generatePath(ROUTE_PATHS.scoreboard, { gameId: gameId ?? "" }));
+  }
 
   return (
     <>
       <h1>Add Players</h1>
-      <p className="text-text-muted">Tap a returning player to add them to this game.</p>
+      <p className="text-text-muted">Tap a returning player to add them instantly, or type a new name below.</p>
       {failed && <LoadFailedAlert />}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
-        <SelectablePlayerList
-          names={players.map((player) => player.name)}
-          selectedNames={roster}
-          onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+        <div className="flex flex-col gap-6">
+          <SelectablePlayerList
+            names={registeredNames}
+            selectedNames={roster}
+            onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+          />
+          <NewPlayerCard
+            registeredNames={registeredNames}
+            onAdd={(name) => setRoster((current) => addRosterPlayer(current, name))}
+          />
+        </div>
+        <SessionRosterList
+          names={roster}
+          onRemove={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
         />
-        <SessionRosterList names={roster} />
       </div>
+      {saveFailed && (
+        <p role="alert" className="text-danger">
+          The players could not be saved. Check that browser storage is available and try again.
+        </p>
+      )}
       <Button disabled={!canConfirmRoster(roster)} onClick={confirmRoster}>Confirm Players</Button>
     </>
   );
