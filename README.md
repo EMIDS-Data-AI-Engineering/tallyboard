@@ -64,3 +64,14 @@ stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-1
 ## Add Players screen
 
 `/games/:gameId/players` lists every stored registry player as an `aria-pressed` toggle. Tapping a name adds it to the Session Roster; tapping again removes it. **Confirm Players** is enabled once one player is selected and opens the game's scoreboard. An inline **Add New Player** card under the registry list adds a typed name to the roster without leaving the screen; empty input is refused with an inline alert, and a name matching a registry entry case-insensitively reuses the stored spelling. The roster is held in screen state until **Confirm Players**, which saves every roster name to the registry (existing names are reused, so no duplicates) and shows an inline alert, staying on the screen, if the save fails. The stepper, search and the 2-to-8 limits are out of scope. The registry sits in a 'Returning Players' card (heading and stored count) beside the Session Roster card from 768px up, and stacks below that. The layout still needs a live check at 1440, 768, 375 and 375x500 by a person; it has not been verified in a browser.
+
+## Scoreboard (confirmed roster) screen
+
+`/games/:gameId` shows the confirmed players in a responsive grid before the first round. Each
+player has an "Edit name for <name>" action that opens an inline rename form (blank and
+case-insensitive duplicate names are refused with an announced error), and "Begin Game" is
+enabled while at least one player is listed and leads to Score Entry. An unknown game shows
+"Game not found." under the same heading. Only existing role colour tokens are used.
+
+Not yet recorded: live viewport checks at 1440, 768, 375 and 375x500 and a computed contrast pass;
+the automated jest-axe checks run with the suite.

@@ -1,24 +1,30 @@
 import type { LocalStore } from "../persistence/ports";
-import type { GameSession } from "./GameSession";
+import { parseGameSession, type GameSession } from "./GameSession";
 
 export interface GameSessionStore {
   /** Throws when the session cannot be stored. */
   save(session: GameSession): void;
-}
-
-export interface FindableGameSessionStore extends GameSessionStore {
+  /** Returns null when no session has that id. */
   find(id: string): GameSession | null;
 }
 
 const GAME_KEY_PREFIX = "tallyboard.game:";
 
+function gameKey(id: string): string {
+  return `${GAME_KEY_PREFIX}${id}`;
+}
+
 export function createLocalGameSessionStore(local: LocalStore): GameSessionStore {
   return {
-    save: (session) => local.write(`${GAME_KEY_PREFIX}${session.id}`, session),
+    save: (session) => local.write(gameKey(session.id), session),
+    find: (id) => {
+      const record = local.read(gameKey(id));
+      return record === null ? null : parseGameSession(record);
+    },
   };
 }
 
-export function createInMemoryGameSessionStore(): FindableGameSessionStore {
+export function createInMemoryGameSessionStore(): GameSessionStore {
   const sessions = new Map<string, GameSession>();
   return {
     save: (session) => {

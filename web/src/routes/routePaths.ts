@@ -16,3 +16,11 @@ export const ROUTE_PATHS = Object.freeze({
 export function addPlayersPath(gameId: string): string {
   return ROUTE_PATHS.addPlayers.replace(":gameId", encodeURIComponent(gameId));
 }
+
+export function scoreboardPath(gameId: string): string {
+  return ROUTE_PATHS.scoreboard.replace(":gameId", encodeURIComponent(gameId));
+}
+
+export function scoreEntryPath(gameId: string): string {
+  return ROUTE_PATHS.scoreEntry.replace(":gameId", encodeURIComponent(gameId));
+}
