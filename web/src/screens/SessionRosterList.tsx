@@ -8,7 +8,7 @@ function countLabel(count: number): string {
 
 export default function SessionRosterList({ names }: SessionRosterListProps) {
   return (
-    <section aria-label="Session roster">
+    <section aria-label="Session roster" className="rounded-lg border border-border bg-surface p-6">
       <h2 className="font-heading text-lg font-bold">Session Roster</h2>
       <p className="text-text-muted">{countLabel(names.length)}</p>
       {names.length === 0 ? (

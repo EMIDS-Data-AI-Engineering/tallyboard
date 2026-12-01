@@ -23,12 +23,14 @@ export default function AddPlayersScreen() {
       <h1>Add Players</h1>
       <p className="text-text-muted">Tap a returning player to add them to this game.</p>
       {failed && <p role="alert" className="text-danger">{LOAD_FAILED_MESSAGE}</p>}
-      <SelectablePlayerList
-        names={players.map((player) => player.name)}
-        selectedNames={roster}
-        onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
-      />
-      <SessionRosterList names={roster} />
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
+        <SelectablePlayerList
+          names={players.map((player) => player.name)}
+          selectedNames={roster}
+          onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+        />
+        <SessionRosterList names={roster} />
+      </div>
       <Button disabled={!canConfirmRoster(roster)} onClick={confirmRoster}>Confirm Players</Button>
     </>
   );

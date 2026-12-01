@@ -13,7 +13,11 @@ const UNSELECTED_CLASSES = "border-border bg-surface text-text";
 
 export default function SelectablePlayerList({ names, selectedNames, onToggle }: SelectablePlayerListProps) {
   return (
-    <section aria-label="Registered players">
+    <section aria-label="Registered players" className="rounded-lg border border-border bg-surface p-6">
+      <h2 className="font-heading text-base font-bold text-text">
+        Returning Players <span className="text-text-muted">({names.length})</span>
+      </h2>
+      <p className="mb-4 text-sm text-text-muted">From previous sessions</p>
       {names.length === 0 ? (
         <p className="text-text-muted">No players are stored yet.</p>
       ) : (
