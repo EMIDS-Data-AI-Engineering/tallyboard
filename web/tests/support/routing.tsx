@@ -1,11 +1,15 @@
 import { render } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
+import type { LocalStore } from "../../src/persistence/ports";
+import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 
 // Modules are loaded at call time so a missing module fails the calling test only.
 const routerPackage = "react-router-dom";
 const routeTableModule = "../../src/routes/routeTable";
 const catalogContextModule = "../../src/savedGames/SavedGameCatalogContext";
 const catalogModule = "../../src/savedGames/SavedGameCatalog";
+const registryContextModule = "../../src/playerRegistry/PlayerRegistryContext";
+const storedRegistryModule = "../../src/playerRegistry/storedPlayerRegistry";
 
 export const SAMPLE_GAME_ID = "game-1";
 
@@ -23,15 +27,34 @@ export const SCREEN_EXPECTATIONS: ReadonlyArray<readonly [string, string]> = [
   ["Player Registry", "/players"],
 ];
 
-export async function renderAt(path: string, savedGames: readonly unknown[] = []) {
+export interface RenderOptions {
+  /** Backing storage for the player registry; pass the same store to a second render to simulate a restart. */
+  store?: LocalStore;
+}
+
+async function withPlayerRegistry(store: LocalStore, children: ReactElement): Promise<ReactElement> {
+  try {
+    const { PlayerRegistryProvider } = await import(/* @vite-ignore */ registryContextModule);
+    const { createStoredPlayerRegistry } = await import(/* @vite-ignore */ storedRegistryModule);
+    return createElement(PlayerRegistryProvider, { registry: createStoredPlayerRegistry(store) }, children);
+  } catch {
+    // Registry modules not built yet: render without a provider so unrelated route tests keep running.
+    return children;
+  }
+}
+
+export async function renderAt(
+  path: string,
+  savedGames: readonly unknown[] = [],
+  { store = createInMemoryLocalStore() }: RenderOptions = {},
+) {
   const { createMemoryRouter, RouterProvider } = await import(/* @vite-ignore */ routerPackage);
   const { appRoutes } = await import(/* @vite-ignore */ routeTableModule);
   const { SavedGameCatalogProvider } = await import(/* @vite-ignore */ catalogContextModule);
   const { inMemorySavedGameCatalog } = await import(/* @vite-ignore */ catalogModule);
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const catalog = inMemorySavedGameCatalog(savedGames);
-  const view = render(
-    createElement(SavedGameCatalogProvider, { catalog }, createElement(RouterProvider, { router })),
-  );
-  return { router, ...view };
+  const routed = createElement(SavedGameCatalogProvider, { catalog }, createElement(RouterProvider, { router }));
+  const view = render(await withPlayerRegistry(store, routed));
+  return { router, store, ...view };
 }
