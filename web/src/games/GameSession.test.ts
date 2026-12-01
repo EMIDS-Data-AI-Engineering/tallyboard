@@ -9,7 +9,7 @@ describe("createGameSession", () => {
 
     const session = createGameSession({ id: "game-42", name: "Friday Rummy", clock: () => moment });
 
-    expect(session).toEqual({ id: "game-42", name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z" });
+    expect(session).toEqual({ id: "game-42", name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z", roster: [] });
   });
 });
 
