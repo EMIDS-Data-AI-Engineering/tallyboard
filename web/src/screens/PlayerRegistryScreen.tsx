@@ -1,31 +1,14 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Input } from "../components/Input";
-import { PersistenceError } from "../persistence/persistenceError";
-import type { PlayerRegistry, RegisteredPlayer } from "../playerRegistry/PlayerRegistry";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { filterNames } from "../playerRegistry/registryEntries";
 import AddPlayerForm from "./AddPlayerForm";
 import { readFilterQuery, withFilterQuery } from "./filterQuery";
+import { loadPlayers } from "./loadPlayers";
 import RegisteredPlayerList from "./RegisteredPlayerList";
 
 const LOAD_FAILED_MESSAGE = "The saved players could not be read from this browser's storage.";
-
-interface PlayerLoad {
-  players: readonly RegisteredPlayer[];
-  failed: boolean;
-}
-
-function loadPlayers(registry: PlayerRegistry): PlayerLoad {
-  try {
-    return { players: registry.listPlayers(), failed: false };
-  } catch (failure) {
-    if (failure instanceof PersistenceError) {
-      return { players: [], failed: true };
-    }
-    throw failure;
-  }
-}
 
 export default function PlayerRegistryScreen() {
   const registry = usePlayerRegistry();
