@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { webRoot } from "./webRoot";
 
 const GAME_SETUP_DIRECTORY = resolve(webRoot, "src/gameSetup");
-const OUTWARD_IMPORT = /from\s+["'](react|react-dom|react-router-dom|[^"']*localStorageStore|[^"']*persistence\/[^"']*|[^"']*screens\/[^"']*)["']/;
+const OUTWARD_MODULES = "react|react-dom|react-router-dom|[^\"']*localStorageStore|[^\"']*persistence\\/[^\"']*|[^\"']*screens\\/[^\"']*";
+const OUTWARD_IMPORT = new RegExp(`(from\\s+|import\\s*\\(?\\s*)["'](${OUTWARD_MODULES})["']`);
 
 function productionModules() {
   const present = existsSync(GAME_SETUP_DIRECTORY) ? readdirSync(GAME_SETUP_DIRECTORY) : [];
@@ -13,7 +14,7 @@ function productionModules() {
 
 function importLines(file: string) {
   const source = readFileSync(resolve(GAME_SETUP_DIRECTORY, file), "utf8");
-  return source.split("\n").filter((line) => /^\s*(import|export)\b.*\bfrom\b/.test(line));
+  return source.split("\n");
 }
 
 describe("game setup dependency rule", () => {
@@ -21,7 +22,7 @@ describe("game setup dependency rule", () => {
     expect(productionModules()).toContain("sessionRoster.ts");
   });
 
-  it.each(["sessionRoster.ts"])("%s imports no React, router, storage adapter or screen", (file) => {
+  it.each(productionModules())("%s imports no React, router, storage adapter or screen", (file) => {
     const offending = importLines(file).filter((line) => OUTWARD_IMPORT.test(line));
 
     expect(offending).toEqual([]);
