@@ -13,9 +13,9 @@ const ROLE_TOKENS = [
 const TEXT_PAIRS = [
   ["primary-contrast", "primary"], ["secondary-contrast", "secondary"], ["danger-contrast", "danger"],
   ["text", "surface"], ["text-muted", "surface"], ["text", "surface-muted"], ["disabled-text", "disabled"],
-  ["primary", "surface"],
+  ["primary", "surface"], ["primary", "surface-muted"], ["danger", "surface-muted"],
 ];
-const BOUNDARY_PAIRS = [["border", "surface"], ["focus", "surface"]];
+const BOUNDARY_PAIRS = [["border", "surface"], ["focus", "surface"], ["focus", "surface-muted"]];
 
 function readTheme(): Map<string, string> {
   const css = readFileSync(resolve(webRoot, "src/styles/tailwind.css"), "utf8");
