@@ -1,8 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Stack } from "../components/Stack";
+import DeletePanel from "./DeletePanel";
 import OverwritePanel from "./OverwritePanel";
+import { useDeleteConfirmation } from "./useDeleteConfirmation";
+import { useReturnFocus } from "./useReturnFocus";
 import { useScoreEntry } from "./useScoreEntry";
 
 export const INVALID_POINTS_MESSAGE = "Enter a whole number, such as 5 or -3.";
@@ -19,6 +22,10 @@ export interface ScoreEntryFormProps {
   totalAfter: (points: number) => number;
   /** Returns false when the score could not be saved. */
   onSave: (points: number) => boolean;
+  /** Total the player would have after the existing score is deleted. */
+  totalAfterDelete: number;
+  /** Returns false when the deletion could not be saved. */
+  onDelete: () => boolean;
 }
 
 function Alert({ id, message }: { id?: string; message: string }) {
@@ -29,21 +36,24 @@ function Alert({ id, message }: { id?: string; message: string }) {
   );
 }
 
-export default function ScoreEntryForm({ player, round, existingPoints, totalAfter, onSave }: ScoreEntryFormProps) {
+export default function ScoreEntryForm({ player, round, existingPoints, totalAfter, onSave, totalAfterDelete, onDelete }: ScoreEntryFormProps) {
   const entry = useScoreEntry({ existingPoints, onSave });
+  const removal = useDeleteConfirmation({ onDelete });
   const confirmButton = useRef<HTMLButtonElement>(null);
-
-  const focusConfirmAfterCancel = useRef(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   const overwriteOpen = entry.pending !== null;
-  useEffect(() => {
-    if (overwriteOpen || !focusConfirmAfterCancel.current) return;
-    focusConfirmAfterCancel.current = false;
-    confirmButton.current?.focus();
-  }, [overwriteOpen]);
+  const panelOpen = overwriteOpen || removal.open;
+  const returnToConfirm = useReturnFocus(panelOpen, confirmButton);
+  const returnToDelete = useReturnFocus(panelOpen, deleteButton);
 
   function cancelOverwrite() {
-    focusConfirmAfterCancel.current = true;
+    returnToConfirm();
     entry.cancelPending();
+  }
+
+  function cancelDelete() {
+    returnToDelete();
+    removal.close();
   }
 
   const describedBy = entry.invalid ? `${POINTS_HINT_ID} ${POINTS_ERROR_ID}` : POINTS_HINT_ID;
@@ -53,6 +63,7 @@ export default function ScoreEntryForm({ player, round, existingPoints, totalAft
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        removal.close();
         entry.submit();
       }}
     >
@@ -63,24 +74,41 @@ export default function ScoreEntryForm({ player, round, existingPoints, totalAft
           aria-invalid={entry.invalid}
           aria-describedby={describedBy}
           className="min-h-11"
-          onValueChange={entry.edit}
+          onValueChange={(value) => {
+            removal.close();
+            entry.edit(value);
+          }}
         />
         <p id={POINTS_HINT_ID} className="text-sm text-text-muted">
           {POINTS_HINT}
         </p>
         {entry.invalid && <Alert id={POINTS_ERROR_ID} message={INVALID_POINTS_MESSAGE} />}
-        {entry.failed && <Alert message={SAVE_FAILED_MESSAGE} />}
+        {(entry.failed || removal.failed) && <Alert message={SAVE_FAILED_MESSAGE} />}
       </Stack>
-      {!overwriteOpen && (
-        <Button ref={confirmButton} type="submit" className="mt-6 min-h-11">
-          Confirm score
-        </Button>
+      {!panelOpen && (
+        <div className="mt-6 flex gap-4">
+          <Button ref={confirmButton} type="submit" className="min-h-11">
+            Confirm score
+          </Button>
+          {existingPoints !== null && (
+            <Button ref={deleteButton} variant="secondary" className="min-h-11" onClick={removal.request}>
+              Delete Round {round} score
+            </Button>
+          )}
+        </div>
       )}
       {entry.pending !== null && existingPoints !== null && (
         <OverwritePanel
           details={{ player, round, oldPoints: existingPoints, newPoints: entry.pending, totalAfter: totalAfter(entry.pending) }}
           onConfirm={entry.confirmPending}
           onCancel={cancelOverwrite}
+        />
+      )}
+      {removal.open && existingPoints !== null && (
+        <DeletePanel
+          details={{ player, round, oldPoints: existingPoints, totalAfter: totalAfterDelete }}
+          onConfirm={removal.confirm}
+          onCancel={cancelDelete}
         />
       )}
     </form>
