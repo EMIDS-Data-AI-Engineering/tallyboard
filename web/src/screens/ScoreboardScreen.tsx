@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
+import { Stack } from "../components/Stack";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
+import { isGameActive } from "../games/completeGame";
+import { playerStandings } from "../games/playerStandings";
 import { useGameSetup } from "../games/GameSetupContext";
 import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { scoreEntryPath } from "../routes/routePaths";
+import EndGameAction from "./EndGameAction";
+import PlayerScoreGrid from "./PlayerScoreGrid";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import { loadGameSession } from "./loadGameSession";
 import RenamePlayerForm from "./RenamePlayerForm";
 
 const ROSTER_HEADING_ID = "confirmed-players-heading";
+const STANDINGS_HEADING_ID = "live-standings-heading";
 
 function countLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;
@@ -21,6 +27,18 @@ function countLabel(count: number): string {
 
 function Notice({ message }: { message: string }) {
   return <p className="text-text-muted">{message}</p>;
+}
+
+function StandingsSection({ session }: { session: GameSession }) {
+  return (
+    <section aria-labelledby={STANDINGS_HEADING_ID}>
+      <h2 id={STANDINGS_HEADING_ID} className={`mb-4 ${CARD_HEADING_CLASSES}`}>
+        Live standings
+      </h2>
+      {!isGameActive(session) && <p className="mb-4 text-text-muted">This game has ended.</p>}
+      <PlayerScoreGrid standings={playerStandings(session)} />
+    </section>
+  );
 }
 
 function RosterSection({ initial, gameId }: { initial: GameSession; gameId: string }) {
@@ -52,30 +70,34 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   }
 
   return (
-    <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
-      <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
-        Confirmed players
-      </h2>
-      <p className="mb-4 mt-1 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
-      {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
-      <ConfirmedRosterGrid
-        names={roster}
-        onEdit={startEditing}
-        focusName={focusName}
-        renderEditor={(name) =>
-          name === editing ? (
-            <RenamePlayerForm
-              currentName={name}
-              onRename={(rawName) => rename(name, rawName)}
-              onCancel={() => stopEditing(name)}
-            />
-          ) : null
-        }
-      />
-      <Button className="mt-6" disabled={!canConfirmRoster(roster)} onClick={() => navigate(scoreEntryPath(gameId))}>
-        Begin Game
-      </Button>
-    </section>
+    <Stack gap="cards">
+      <section aria-labelledby={ROSTER_HEADING_ID} className={CARD_SURFACE_CLASSES}>
+        <h2 id={ROSTER_HEADING_ID} className={CARD_HEADING_CLASSES}>
+          Confirmed players
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
+        {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
+        <ConfirmedRosterGrid
+          names={roster}
+          onEdit={startEditing}
+          focusName={focusName}
+          renderEditor={(name) =>
+            name === editing ? (
+              <RenamePlayerForm
+                currentName={name}
+                onRename={(rawName) => rename(name, rawName)}
+                onCancel={() => stopEditing(name)}
+              />
+            ) : null
+          }
+        />
+        <Button className="mt-6" disabled={!canConfirmRoster(roster)} onClick={() => navigate(scoreEntryPath(gameId))}>
+          Begin Game
+        </Button>
+      </section>
+      <StandingsSection session={session} />
+      {isGameActive(session) && <EndGameAction session={session} />}
+    </Stack>
   );
 }
 

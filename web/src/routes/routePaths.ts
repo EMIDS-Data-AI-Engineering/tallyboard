@@ -28,3 +28,7 @@ export function scoreboardPath(gameId: string): string {
 export function scoreEntryPath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.scoreEntry, gameId);
 }
+
+export function gameSummaryPath(gameId: string): string {
+  return fillGameId(ROUTE_PATHS.gameSummary, gameId);
+}

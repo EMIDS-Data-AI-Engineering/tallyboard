@@ -14,7 +14,7 @@ const BEGIN_GAME_LABEL = "Begin Game";
 async function openScoreboard(roster: string[], gameId = SAMPLE_GAME_ID) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
   const sessionStore = createInMemoryGameSessionStore();
-  sessionStore.save({ id: SAMPLE_GAME_ID, name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z", roster });
+  sessionStore.save({ id: SAMPLE_GAME_ID, name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z", roster, scores: [], completedAt: null });
   const store = createInMemoryLocalStore();
   const view = await renderAt(`/games/${gameId}`, [], { store, sessionStore });
   return { ...view, sessionStore, store };
