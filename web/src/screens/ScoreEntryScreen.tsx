@@ -10,13 +10,10 @@ import { playerStandings } from "../games/playerStandings";
 import { existingScore, recordScore } from "../games/recordScore";
 import PageHeader from "../layout/PageHeader";
 import { PLAYER_QUERY_PARAM, scoreboardPath, scoreEntryPath } from "../routes/routePaths";
+import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import { loadGameSession } from "./loadGameSession";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import ScoreEntryForm from "./ScoreEntryForm";
-
-function Notice({ message }: { message: string }) {
-  return <p className="mb-4 text-text-muted">{message}</p>;
-}
 
 function PlayerChoice({ session, message }: { session: GameSession; message: string }) {
   return (
@@ -64,7 +61,7 @@ function ScoreEntryBody({ session }: { session: GameSession }) {
   const [params] = useSearchParams();
   const player = params.get(PLAYER_QUERY_PARAM);
 
-  if (!isGameActive(session)) return <Notice message="This game has ended." />;
+  if (!isGameActive(session)) return <Notice message={GAME_ENDED_MESSAGE} />;
   if (player === null || !session.roster.includes(player)) {
     const message = player === null ? "Choose a player to enter a score for." : "That player is not in this game. Choose a player.";
     return <PlayerChoice session={session} message={message} />;
@@ -80,12 +77,7 @@ export default function ScoreEntryScreen() {
   return (
     <>
       <PageHeader title="Score Entry" />
-      {loaded.status === "missing" && <Notice message="Game not found." />}
-      {loaded.status === "unreadable" && (
-        <p role="alert" className="text-danger">
-          The game could not be loaded. Check that browser storage is available and try again.
-        </p>
-      )}
+      <GameLoadProblem status={loaded.status} />
       {loaded.status === "found" && <ScoreEntryBody session={loaded.session} />}
     </>
   );

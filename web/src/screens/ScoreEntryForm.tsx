@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Stack } from "../components/Stack";
-import { parseInteger } from "../components/parseInteger";
+import OverwritePanel from "./OverwritePanel";
+import { useScoreEntry } from "./useScoreEntry";
 
 export const INVALID_POINTS_MESSAGE = "Enter a whole number, such as 5 or -3.";
 export const SAVE_FAILED_MESSAGE = "The score could not be saved. Check that browser storage is available and try again.";
-const OVERWRITE_TITLE_ID = "overwrite-title";
+const POINTS_ERROR_ID = "points-error";
 
 export interface ScoreEntryFormProps {
   player: string;
@@ -18,91 +19,54 @@ export interface ScoreEntryFormProps {
   onSave: (points: number) => boolean;
 }
 
-function OverwritePanel(props: { player: string; round: number; old: number; next: number; total: number; onYes: () => void; onCancel: () => void }) {
+function Alert({ id, message }: { id?: string; message: string }) {
   return (
-    <div role="group" aria-labelledby={OVERWRITE_TITLE_ID} className="mt-6 rounded-md border-2 border-primary bg-surface p-4">
-      <p id={OVERWRITE_TITLE_ID} className="font-bold text-text">
-        Overwrite existing score?
-      </p>
-      <p className="mt-2 text-text">
-        {props.player} already has <strong>{props.old}</strong> for Round {props.round}. Saving will replace it with {props.next}. New total would be {props.total}.
-      </p>
-      <div className="mt-4 flex gap-4">
-        <Button className="min-h-11" onClick={props.onYes}>
-          Yes, overwrite
-        </Button>
-        <Button variant="secondary" className="min-h-11" onClick={props.onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </div>
+    <p id={id} role="alert" className="text-danger">
+      {message}
+    </p>
   );
 }
 
 export default function ScoreEntryForm({ player, round, existingPoints, totalAfter, onSave }: ScoreEntryFormProps) {
-  const [raw, setRaw] = useState(existingPoints === null ? "" : String(existingPoints));
-  const [invalid, setInvalid] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [pending, setPending] = useState<number | null>(null);
+  const entry = useScoreEntry({ existingPoints, onSave });
+  const confirmButton = useRef<HTMLButtonElement>(null);
 
-  function save(points: number) {
-    setPending(null);
-    setFailed(!onSave(points));
-  }
-
-  function submit() {
-    const points = parseInteger(raw.trim());
-    setInvalid(points === null);
-    setFailed(false);
-    if (points === null) return;
-    if (existingPoints !== null && existingPoints !== points) setPending(points);
-    else save(points);
-  }
+  const overwriteWasOpen = useRef(false);
+  const overwriteOpen = entry.pending !== null;
+  useEffect(() => {
+    if (overwriteWasOpen.current && !overwriteOpen) confirmButton.current?.focus();
+    overwriteWasOpen.current = overwriteOpen;
+  }, [overwriteOpen]);
 
   return (
     <form
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        entry.submit();
       }}
     >
       <Stack gap="fields">
         <Input
           label={`Round ${round} points`}
-          value={raw}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? "points-error" : undefined}
-          onValueChange={(value) => {
-            setRaw(value);
-            setPending(null);
-          }}
+          value={entry.raw}
+          aria-invalid={entry.invalid}
+          aria-describedby={entry.invalid ? POINTS_ERROR_ID : undefined}
+          onValueChange={entry.edit}
         />
-        {invalid && (
-          <p id="points-error" role="alert" className="text-danger">
-            {INVALID_POINTS_MESSAGE}
-          </p>
-        )}
-        {failed && (
-          <p role="alert" className="text-danger">
-            {SAVE_FAILED_MESSAGE}
-          </p>
-        )}
+        {entry.invalid && <Alert id={POINTS_ERROR_ID} message={INVALID_POINTS_MESSAGE} />}
+        {entry.failed && <Alert message={SAVE_FAILED_MESSAGE} />}
       </Stack>
-      {pending === null && (
-        <Button type="submit" className="mt-6 min-h-11">
+      {!overwriteOpen && (
+        <Button ref={confirmButton} type="submit" className="mt-6 min-h-11">
           Confirm score
         </Button>
       )}
-      {pending !== null && existingPoints !== null && (
+      {entry.pending !== null && existingPoints !== null && (
         <OverwritePanel
-          player={player}
-          round={round}
-          old={existingPoints}
-          next={pending}
-          total={totalAfter(pending)}
-          onYes={() => save(pending)}
-          onCancel={() => setPending(null)}
+          details={{ player, round, oldPoints: existingPoints, newPoints: entry.pending, totalAfter: totalAfter(entry.pending) }}
+          onConfirm={entry.confirmPending}
+          onCancel={entry.cancelPending}
         />
       )}
     </form>

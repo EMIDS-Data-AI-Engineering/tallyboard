@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { FOCUS_RING_CLASSES } from "./focusRing";
 import { joinClasses } from "./joinClasses";
 
@@ -16,6 +16,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({ variant = "primary", type = "button", className, ...rest }: ButtonProps) {
