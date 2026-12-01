@@ -44,4 +44,18 @@ describe("design tokens", () => {
     const theme = readTheme();
     expect(contrastRatio(colour(theme, foreground), colour(theme, background))).toBeGreaterThanOrEqual(MIN_BOUNDARY_CONTRAST);
   });
+
+  it("defines the accent-lilac token with the brand value", () => {
+    expect(readTheme().get("color-accent-lilac")?.toLowerCase()).toBe("#e3d7f7");
+  });
+
+  it("text on the accent-lilac selected background meets 4.5:1", () => {
+    const theme = readTheme();
+    expect(contrastRatio(colour(theme, "text"), colour(theme, "accent-lilac") ?? "")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  it("primary border and check mark on accent-lilac meet 3:1", () => {
+    const theme = readTheme();
+    expect(contrastRatio(colour(theme, "primary"), colour(theme, "accent-lilac") ?? "")).toBeGreaterThanOrEqual(MIN_BOUNDARY_CONTRAST);
+  });
 });

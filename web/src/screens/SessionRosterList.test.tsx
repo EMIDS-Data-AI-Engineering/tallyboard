@@ -1,0 +1,42 @@
+// @vitest-environment happy-dom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { createElement } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+
+const rosterModule = "./SessionRosterList";
+const REGION_NAME = /session roster/i;
+
+afterEach(cleanup);
+
+async function renderRoster(names: string[]) {
+  const { default: SessionRosterList } = await import(/* @vite-ignore */ rosterModule);
+  return render(createElement(SessionRosterList, { names }));
+}
+
+describe("SessionRosterList", () => {
+  it("shows the roster names and their count", async () => {
+    await renderRoster(["Sofia", "Player One"]);
+
+    const region = screen.getByRole("region", { name: REGION_NAME });
+
+    expect(within(region).getAllByRole("listitem").map((row) => row.textContent)).toEqual(["Sofia", "Player One"]);
+    expect(within(region).getByText(/2 players/i)).toBeTruthy();
+  });
+
+  it("shows the empty hint and no rows when the roster is empty", async () => {
+    await renderRoster([]);
+
+    expect(screen.queryAllByRole("listitem")).toEqual([]);
+    expect(screen.getByText(/no players selected/i)).toBeTruthy();
+  });
+
+  it("has no axe violations when filled or empty", async () => {
+    const { axe } = await import("jest-axe");
+    const filled = await renderRoster(["Sofia"]);
+    expect((await axe(filled.container)).violations).toEqual([]);
+    cleanup();
+
+    const empty = await renderRoster([]);
+    expect((await axe(empty.container)).violations).toEqual([]);
+  });
+});
