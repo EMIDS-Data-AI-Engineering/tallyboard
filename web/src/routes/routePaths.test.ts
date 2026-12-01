@@ -34,3 +34,17 @@ describe("ROUTE_PATHS", () => {
     );
   });
 });
+
+describe("addPlayersPath", () => {
+  it("fills the game id into the Add Players path", async () => {
+    const { addPlayersPath } = await import(/* @vite-ignore */ routePathsModule);
+
+    expect(addPlayersPath("game-1")).toBe("/games/game-1/players");
+  });
+
+  it("url-encodes the game id", async () => {
+    const { addPlayersPath } = await import(/* @vite-ignore */ routePathsModule);
+
+    expect(addPlayersPath("a/b c")).toBe("/games/a%2Fb%20c/players");
+  });
+});
