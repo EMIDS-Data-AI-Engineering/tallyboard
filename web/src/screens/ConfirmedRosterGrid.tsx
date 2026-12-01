@@ -6,7 +6,8 @@ interface ConfirmedRosterGridProps {
   names: readonly string[];
   /** Replaces the chip of the player being edited. */
   renderEditor: (name: string) => ReactNode | null;
-  onEdit: (name: string) => void;
+  /** Omit to make the roster read-only (no Edit buttons). */
+  onEdit?: (name: string) => void;
   /** The player whose Edit button should take keyboard focus, if any. */
   focusName?: string | null;
 }
@@ -19,7 +20,7 @@ const EDIT_CLASSES = `min-h-11 rounded-md border-2 border-secondary px-3 text-sm
 
 interface PlayerChipProps {
   name: string;
-  onEdit: (name: string) => void;
+  onEdit?: (name: string) => void;
   focused: boolean;
 }
 
@@ -35,9 +36,11 @@ function PlayerChip({ name, onEdit, focused }: PlayerChipProps) {
         {playerInitials(name)}
       </span>
       <span className="w-full truncate font-semibold text-text">{name}</span>
-      <button ref={editButton} type="button" aria-label={`Edit name for ${name}`} className={EDIT_CLASSES} onClick={() => onEdit(name)}>
-        Edit
-      </button>
+      {onEdit && (
+        <button ref={editButton} type="button" aria-label={`Edit name for ${name}`} className={EDIT_CLASSES} onClick={() => onEdit(name)}>
+          Edit
+        </button>
+      )}
     </div>
   );
 }
