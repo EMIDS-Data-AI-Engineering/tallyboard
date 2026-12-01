@@ -31,7 +31,7 @@ function RosterSection({ initial, gameId }: { initial: GameSession; gameId: stri
   function rename(from: string, rawName: string) {
     const renamed = withRoster(session, renameRosterPlayer(roster, from, rawName));
     store.save(renamed);
-    registry.renamePlayer(from, rawName);
+    registry.registerPlayer(rawName);
     setSession(renamed);
     setEditing(null);
   }

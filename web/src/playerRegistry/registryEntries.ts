@@ -16,16 +16,6 @@ export function addOrReuseName(names: readonly string[], raw: string): AddOrReus
   return { names: [...names, name], name, created: true };
 }
 
-/** Replaces the stored spelling `from` with the corrected name; adds it when `from` was never stored. */
-export function replaceName(names: readonly string[], from: string, rawTo: string): string[] {
-  const fromKey = playerNameKey(from);
-  const corrected = normalisePlayerName(rawTo);
-  const correctedKey = playerNameKey(corrected);
-  const others = names.filter((stored) => playerNameKey(stored) !== fromKey);
-  const taken = others.some((stored) => playerNameKey(stored) === correctedKey);
-  return taken ? others : [...others, corrected];
-}
-
 export function sortNames(names: readonly string[]): string[] {
   return [...names].sort((first, second) => first.localeCompare(second));
 }

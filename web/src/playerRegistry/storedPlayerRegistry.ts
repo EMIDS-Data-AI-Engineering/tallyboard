@@ -1,7 +1,7 @@
 import { PersistenceError } from "../persistence/persistenceError";
 import type { LocalStore } from "../persistence/ports";
 import type { PlayerRegistry } from "./PlayerRegistry";
-import { addOrReuseName, replaceName, sortNames } from "./registryEntries";
+import { addOrReuseName, sortNames } from "./registryEntries";
 
 export const PLAYER_REGISTRY_STORAGE_KEY = "tallyboard.player-registry.v1";
 
@@ -29,9 +29,6 @@ export function createStoredPlayerRegistry(local: LocalStore): PlayerRegistry {
         local.write(PLAYER_REGISTRY_STORAGE_KEY, names);
       }
       return { player: { name }, created };
-    },
-    renamePlayer(from, rawTo) {
-      local.write(PLAYER_REGISTRY_STORAGE_KEY, replaceName(readNames(local), from, rawTo));
     },
   };
 }

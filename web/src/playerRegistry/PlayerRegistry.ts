@@ -11,6 +11,4 @@ export interface Registration {
 export interface PlayerRegistry {
   listPlayers(): RegisteredPlayer[];
   registerPlayer(rawName: string): Registration;
-  /** Corrects a stored spelling; registers the corrected name when the old one was never stored. */
-  renamePlayer(from: string, rawTo: string): void;
 }
