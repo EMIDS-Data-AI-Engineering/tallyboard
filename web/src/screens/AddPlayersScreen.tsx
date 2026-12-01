@@ -4,9 +4,9 @@ import { Button } from "../components/Button";
 import { addRosterPlayer, canConfirmRoster, toggleRosterPlayer, type SessionRoster } from "../gameSetup/sessionRoster";
 import { useGameSetup } from "../games/GameSetupContext";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
-import { PersistenceError } from "../persistence/persistenceError";
 import { scoreboardPath } from "../routes/routePaths";
 import { confirmSessionRoster } from "./confirmSessionRoster";
+import { isStorageFailure } from "./isStorageFailure";
 import { loadPlayers } from "./loadPlayers";
 import LoadFailedAlert from "./LoadFailedAlert";
 import NewPlayerCard from "./NewPlayerCard";
@@ -29,7 +29,7 @@ export default function AddPlayersScreen() {
       registerRoster(registry, roster);
       confirmSessionRoster(gameSetup, gameId ?? "", roster);
     } catch (failure) {
-      if (!(failure instanceof PersistenceError)) {
+      if (!isStorageFailure(failure)) {
         throw failure;
       }
       setSaveFailed(true);

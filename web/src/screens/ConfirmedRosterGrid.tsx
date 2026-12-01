@@ -13,7 +13,7 @@ const CHIP_CLASSES =
   "flex flex-col items-center gap-2 rounded-lg border-2 border-border bg-surface px-3 py-4 text-center";
 const AVATAR_CLASSES =
   "flex size-11 items-center justify-center rounded-full bg-secondary font-bold text-secondary-contrast";
-const EDIT_CLASSES = `min-h-11 rounded-md border-2 border-border px-3 text-sm font-semibold text-secondary ${FOCUS_RING_CLASSES}`;
+const EDIT_CLASSES = `min-h-11 rounded-md border-2 border-secondary px-3 text-sm font-semibold text-secondary ${FOCUS_RING_CLASSES}`;
 
 function PlayerChip({ name, onEdit }: { name: string; onEdit: (name: string) => void }) {
   return (
