@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { ROUTE_PATHS } from "../routes/routePaths";
 import { useSavedGameCatalog } from "../savedGames/SavedGameCatalogContext";
@@ -14,7 +15,7 @@ export default function HomeScreen() {
   return (
     <>
       <PageHeader title="Home" />
-      <section aria-label="Primary actions" className="flex flex-col gap-3 rounded-lg border border-border bg-surface-muted p-4">
+      <section aria-label="Primary actions" className={`flex flex-col gap-3 ${CARD_SURFACE_CLASSES}`}>
         <p className="text-sm font-semibold uppercase tracking-wide text-text-muted">Score tracker for game nights</p>
         <p className="text-lg text-text">Track every point. Every round.</p>
         <div className="flex flex-wrap gap-3">

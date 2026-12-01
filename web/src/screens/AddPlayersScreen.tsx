@@ -43,30 +43,32 @@ export default function AddPlayersScreen() {
   return (
     <>
       <PageHeader title="Add Players" intro="Tap a returning player to add them instantly, or type a new name below." />
-      {failed && <LoadFailedAlert />}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[320px_1fr] md:items-start">
-        <Stack gap="cards">
-          <SelectablePlayerList
-            names={registeredNames}
-            selectedNames={roster}
-            onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+      <Stack gap="cards">
+        {failed && <LoadFailedAlert />}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[320px_1fr] md:items-start">
+          <Stack gap="cards">
+            <SelectablePlayerList
+              names={registeredNames}
+              selectedNames={roster}
+              onToggle={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+            />
+            <NewPlayerCard
+              registeredNames={registeredNames}
+              onAdd={(name) => setRoster((current) => addRosterPlayer(current, name))}
+            />
+          </Stack>
+          <SessionRosterList
+            names={roster}
+            onRemove={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
           />
-          <NewPlayerCard
-            registeredNames={registeredNames}
-            onAdd={(name) => setRoster((current) => addRosterPlayer(current, name))}
-          />
-        </Stack>
-        <SessionRosterList
-          names={roster}
-          onRemove={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
-        />
-      </div>
-      {saveFailed && (
-        <p role="alert" className="text-danger">
-          The players could not be saved. Check that browser storage is available and try again.
-        </p>
-      )}
-      <Button disabled={!canConfirmRoster(roster)} onClick={confirmRoster}>Confirm Players</Button>
+        </div>
+        {saveFailed && (
+          <p role="alert" className="text-danger">
+            The players could not be saved. Check that browser storage is available and try again.
+          </p>
+        )}
+        <Button className="self-start" disabled={!canConfirmRoster(roster)} onClick={confirmRoster}>Confirm Players</Button>
+      </Stack>
     </>
   );
 }
