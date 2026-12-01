@@ -8,14 +8,16 @@ afterEach(cleanup);
 
 const ADD_PLAYERS_PATH = `/games/${SAMPLE_GAME_ID}/players`;
 const storedRegistryModule = "../playerRegistry/storedPlayerRegistry";
+const sessionStoreModule = "../games/GameSessionStore";
 const CONFIRM_LABEL = "Confirm Players";
 
 async function openWithPlayers(names: string[]) {
   const { createStoredPlayerRegistry } = await import(/* @vite-ignore */ storedRegistryModule);
+  const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
   const store = createInMemoryLocalStore();
   const registry = createStoredPlayerRegistry(store);
   names.forEach((name) => registry.registerPlayer(name));
-  return renderAt(ADD_PLAYERS_PATH, [], { store });
+  return renderAt(ADD_PLAYERS_PATH, [], { store, sessionStore: createInMemoryGameSessionStore() });
 }
 
 const player = (name: string) => screen.getByRole("button", { name });
@@ -88,6 +90,20 @@ describe("Add Players screen", () => {
 
     expect(router.state.location.pathname).toBe(`/games/${SAMPLE_GAME_ID}`);
     expect(await screen.findByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
+  });
+
+  it("AC1 confirming the roster saves it on the game and the Scoreboard shows every name", async () => {
+    const { sessionStore } = await openWithPlayers(["Sofia", "Player One"]);
+    sessionStore.save({ id: SAMPLE_GAME_ID, name: "Friday", createdAt: "2026-01-05T09:07:00.000Z", roster: [] });
+
+    fireEvent.click(player("Sofia"));
+    fireEvent.click(player("Player One"));
+    await act(async () => fireEvent.click(confirmButton()));
+
+    expect(sessionStore.find(SAMPLE_GAME_ID).roster).toEqual(["Sofia", "Player One"]);
+    const grid = await screen.findByRole("region", { name: /confirmed players/i });
+    expect(within(grid).getByText("Sofia")).toBeTruthy();
+    expect(within(grid).getByText("Player One")).toBeTruthy();
   });
 
   it("has no axe violations with players listed and one selected", async () => {

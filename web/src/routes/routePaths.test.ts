@@ -48,3 +48,19 @@ describe("addPlayersPath", () => {
     expect(addPlayersPath("a/b c")).toBe("/games/a%2Fb%20c/players");
   });
 });
+
+describe("scoreboardPath and scoreEntryPath", () => {
+  it("fill in the game id", async () => {
+    const { scoreboardPath, scoreEntryPath } = await import(/* @vite-ignore */ routePathsModule);
+
+    expect(scoreboardPath("game-1")).toBe("/games/game-1");
+    expect(scoreEntryPath("game-1")).toBe("/games/game-1/score");
+  });
+
+  it("URL-encode the game id", async () => {
+    const { scoreboardPath, scoreEntryPath } = await import(/* @vite-ignore */ routePathsModule);
+
+    expect(scoreboardPath("a/b c")).toBe("/games/a%2Fb%20c");
+    expect(scoreEntryPath("a/b c")).toBe("/games/a%2Fb%20c/score");
+  });
+});

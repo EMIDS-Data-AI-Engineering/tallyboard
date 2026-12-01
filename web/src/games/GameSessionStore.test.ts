@@ -49,3 +49,44 @@ describe("in-memory game session store", () => {
     expect(createInMemoryGameSessionStore().find("missing")).toBeNull();
   });
 });
+
+describe("local game session store find", () => {
+  const SESSION_WITH_ROSTER = { ...SESSION, roster: ["Sofia", "Player One"] };
+
+  it("local store finds a saved session with its roster", async () => {
+    const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);
+    const store = createLocalGameSessionStore(createInMemoryLocalStore());
+
+    store.save(SESSION_WITH_ROSTER);
+
+    expect(store.find("game-42")).toEqual(SESSION_WITH_ROSTER);
+  });
+
+  it("finds nothing for an unknown id", async () => {
+    const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);
+
+    expect(createLocalGameSessionStore(createInMemoryLocalStore()).find("missing")).toBeNull();
+  });
+
+  it("reads a record written before rosters existed as an empty roster", async () => {
+    const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);
+    const local = createInMemoryLocalStore();
+    local.write("tallyboard.game:game-42", SESSION);
+
+    expect(createLocalGameSessionStore(local).find("game-42")?.roster).toEqual([]);
+  });
+
+  it("surfaces a PersistenceError when the stored data cannot be read", async () => {
+    const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);
+    const unreadable: LocalStore = {
+      read: () => {
+        throw new PersistenceError("local-read-failed", "storage is unreadable");
+      },
+      write: () => undefined,
+    };
+
+    expect(() => createLocalGameSessionStore(unreadable).find("game-42")).toThrowError(
+      expect.objectContaining({ kind: "local-read-failed" }),
+    );
+  });
+});
