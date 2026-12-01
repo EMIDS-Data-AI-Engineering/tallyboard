@@ -54,3 +54,7 @@ collapsed and the text is NFC-normalised; a name differing only in letter case f
 stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-19 adds backend sync.
 
 **Live layout check (person-run, 1 Dec 2026, headless Microsoft Edge, 25 players).** At 1440x900, 768x1024, 375x812 and 375x500 the registered-players list scrolls, Player 25 is reachable after scrolling, there is no horizontal overflow and no control is clipped.
+
+## Add Players screen
+
+`/games/:gameId/players` lists every stored registry player as an `aria-pressed` toggle. Tapping a name adds it to the Session Roster; tapping again removes it. **Confirm Players** is enabled once one player is selected and opens the game's scoreboard. The roster is held in screen state only; saving it, the stepper, search, new-player form and the 2-to-8 limits are out of scope. The layout still needs a live check at 1440, 768, 375 and 375x500.
