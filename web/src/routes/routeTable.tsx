@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { createRoutesFromElements, Route } from "react-router-dom";
+import CreateGameScreen from "../screens/CreateGameScreen";
 import AppLayout from "../layout/AppLayout";
 import AddPlayersScreen from "../screens/AddPlayersScreen";
 import HomeScreen from "../screens/HomeScreen";
@@ -20,7 +21,7 @@ function placeholder(path: string, title: string): ScreenRoute {
 
 export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.home, title: "Home", element: <HomeScreen /> },
-  placeholder(ROUTE_PATHS.createGame, "Create New Game"),
+  { path: ROUTE_PATHS.createGame, title: "Create New Game", element: <CreateGameScreen /> },
   placeholder(ROUTE_PATHS.savedGames, "Saved Games"),
   placeholder(ROUTE_PATHS.scoreboard, "Scoreboard"),
   { path: ROUTE_PATHS.addPlayers, title: "Add Players", element: <AddPlayersScreen /> },

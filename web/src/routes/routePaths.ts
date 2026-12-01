@@ -12,3 +12,7 @@ export const ROUTE_PATHS = Object.freeze({
   playerRegistry: "/players",
   notFound: "*",
 });
+
+export function addPlayersPath(gameId: string): string {
+  return ROUTE_PATHS.addPlayers.replace(":gameId", encodeURIComponent(gameId));
+}
