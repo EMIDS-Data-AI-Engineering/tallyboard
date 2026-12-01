@@ -1,10 +1,11 @@
 import type { ButtonHTMLAttributes } from "react";
+import { FOCUS_RING_CLASSES } from "./focusRing";
 import { joinClasses } from "./joinClasses";
 
 export type ButtonVariant = "primary" | "secondary" | "danger";
 
 const BASE_CLASSES =
-  "rounded-md border-2 border-transparent px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  `rounded-md border-2 border-transparent px-4 py-2 font-medium ${FOCUS_RING_CLASSES} ` +
   "disabled:border-dashed disabled:border-disabled-text disabled:bg-disabled disabled:text-disabled-text disabled:cursor-not-allowed";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {

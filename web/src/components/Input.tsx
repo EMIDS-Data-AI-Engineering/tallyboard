@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { ChangeEvent, InputHTMLAttributes } from "react";
+import { FOCUS_RING_CLASSES } from "./focusRing";
 import { joinClasses } from "./joinClasses";
 import { parseInteger } from "./parseInteger";
 
@@ -33,7 +34,7 @@ export function Input({ label, onValueChange, onIntegerChange, onChange, classNa
         pattern={onIntegerChange ? INTEGER_PATTERN : undefined}
         className={joinClasses(
           "rounded-md border border-border bg-surface px-3 py-2 text-text",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+          FOCUS_RING_CLASSES,
           className,
         )}
         onChange={handleChange}

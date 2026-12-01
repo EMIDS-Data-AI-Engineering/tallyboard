@@ -1,9 +1,11 @@
+import { FOCUS_RING_CLASSES } from "../components/focusRing";
+
 interface RegisteredPlayerListProps {
   names: readonly string[];
 }
 
 const SCROLL_REGION_CLASSES =
-  "max-h-80 overflow-y-auto rounded-md border border-border bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  `max-h-80 overflow-y-auto rounded-md border border-border bg-surface ${FOCUS_RING_CLASSES}`;
 
 export default function RegisteredPlayerList({ names }: RegisteredPlayerListProps) {
   return (
