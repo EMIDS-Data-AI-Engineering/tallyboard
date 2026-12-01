@@ -5,6 +5,7 @@
   "serve": "cd web && npx vite preview --port 4173 --strictPort",
   "baseUrl": "http://localhost:4173",
   "screens": {
-    "875e197d-1398-43ac-8928-258317b79081": "/"
+    "875e197d-1398-43ac-8928-258317b79081": "/",
+    "decf0d34-68d0-4f22-a747-f039dcc2cb93": "/players"
   }
 }
