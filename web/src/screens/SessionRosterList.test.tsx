@@ -1,16 +1,16 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const rosterModule = "./SessionRosterList";
 const REGION_NAME = /session roster/i;
 
 afterEach(cleanup);
 
-async function renderRoster(names: string[]) {
+async function renderRoster(names: string[], onRemove: (name: string) => void = () => {}) {
   const { default: SessionRosterList } = await import(/* @vite-ignore */ rosterModule);
-  return render(createElement(SessionRosterList, { names }));
+  return render(createElement(SessionRosterList, { names, onRemove }));
 }
 
 describe("SessionRosterList", () => {
@@ -21,6 +21,15 @@ describe("SessionRosterList", () => {
 
     expect(within(region).getAllByRole("listitem").map((row) => row.textContent)).toEqual(["Sofia", "Player One"]);
     expect(within(region).getByText(/2 players/i)).toBeTruthy();
+  });
+
+  it("calls onRemove with the name when its remove button is pressed", async () => {
+    const onRemove = vi.fn();
+    await renderRoster(["Jnae"], onRemove);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove Jnae from roster" }));
+
+    expect(onRemove).toHaveBeenCalledWith("Jnae");
   });
 
   it("shows the empty hint and no rows when the roster is empty", async () => {

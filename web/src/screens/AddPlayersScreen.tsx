@@ -51,7 +51,10 @@ export default function AddPlayersScreen() {
             onAdd={(name) => setRoster((current) => addRosterPlayer(current, name))}
           />
         </div>
-        <SessionRosterList names={roster} />
+        <SessionRosterList
+          names={roster}
+          onRemove={(name) => setRoster((current) => toggleRosterPlayer(current, name))}
+        />
       </div>
       {saveFailed && (
         <p role="alert" className="text-danger">
