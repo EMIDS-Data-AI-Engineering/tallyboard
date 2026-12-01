@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { webConfigFile, webRoot } from "./webRoot";
 
-type BuildOutput = { outDir: string; html: string; scripts: string[] };
+type BuildOutput = { outDir: string; html: string; scripts: string[]; css: string; assets: string[] };
 
 let cachedBuild: Promise<BuildOutput> | undefined;
 
@@ -19,7 +19,12 @@ async function runProductionBuild(): Promise<BuildOutput> {
   });
   const html = readFileSync(join(outDir, "index.html"), "utf8");
   const scripts = readdirSync(join(outDir, "assets")).filter((f) => f.endsWith(".js"));
-  return { outDir, html, scripts };
+  const assets = readdirSync(join(outDir, "assets"));
+  const css = assets
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => readFileSync(join(outDir, "assets", f), "utf8"))
+    .join("\n");
+  return { outDir, html, scripts, css, assets };
 }
 
 function productionBuild(): Promise<BuildOutput> {
@@ -52,5 +57,25 @@ describe("production build", () => {
     for (const reference of references) {
       expect(existsSync(join(outDir, reference))).toBe(true);
     }
+  });
+
+  it("emits Inter and Nunito font assets referenced by the CSS", async () => {
+    const { css, assets } = await productionBuild();
+
+    for (const family of ["Inter", "Nunito"]) {
+      expect(css).toMatch(new RegExp(`@font-face{[^}]*font-family:"?${family}"?`, "i"));
+    }
+    const fontFiles = assets.filter((f) => f.endsWith(".woff2"));
+    expect(fontFiles.length).toBeGreaterThan(0);
+    for (const file of fontFiles) {
+      expect(css).toContain(file);
+    }
+  });
+
+  it("emitted CSS includes the surface-muted background and the 75rem content width", async () => {
+    const { css } = await productionBuild();
+
+    expect(css).toMatch(/body\{[^}]*background-color:(#fff7fa|var\(--color-surface-muted\))/i);
+    expect(css).toMatch(/--container-content:\s*75rem/);
   });
 });
