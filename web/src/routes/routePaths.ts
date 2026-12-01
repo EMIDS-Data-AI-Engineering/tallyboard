@@ -25,8 +25,11 @@ export function scoreboardPath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.scoreboard, gameId);
 }
 
-export function scoreEntryPath(gameId: string): string {
-  return fillGameId(ROUTE_PATHS.scoreEntry, gameId);
+export const PLAYER_QUERY_PARAM = "player";
+
+export function scoreEntryPath(gameId: string, player?: string): string {
+  const path = fillGameId(ROUTE_PATHS.scoreEntry, gameId);
+  return player === undefined ? path : `${path}?${PLAYER_QUERY_PARAM}=${encodeURIComponent(player)}`;
 }
 
 export function gameSummaryPath(gameId: string): string {

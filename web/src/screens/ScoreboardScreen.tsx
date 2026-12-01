@@ -13,6 +13,7 @@ import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { scoreEntryPath } from "../routes/routePaths";
 import EndGameAction from "./EndGameAction";
+import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import { loadGameSession } from "./loadGameSession";
@@ -25,18 +26,15 @@ function countLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;
 }
 
-function Notice({ message }: { message: string }) {
-  return <p className="text-text-muted">{message}</p>;
-}
-
 function StandingsSection({ session }: { session: GameSession }) {
+  const entryHref = isGameActive(session) ? (player: string) => scoreEntryPath(session.id, player) : undefined;
   return (
     <section aria-labelledby={STANDINGS_HEADING_ID}>
       <h2 id={STANDINGS_HEADING_ID} className={`mb-4 ${CARD_HEADING_CLASSES}`}>
         Live standings
       </h2>
-      {!isGameActive(session) && <p className="mb-4 text-text-muted">This game has ended.</p>}
-      <PlayerScoreGrid standings={playerStandings(session)} />
+      {!isGameActive(session) && <Notice message={GAME_ENDED_MESSAGE} />}
+      <PlayerScoreGrid standings={playerStandings(session)} entryHref={entryHref} />
     </section>
   );
 }
@@ -125,12 +123,7 @@ export default function ScoreboardScreen() {
   return (
     <>
       <PageHeader title="Scoreboard" />
-      {loaded.status === "missing" && <Notice message="Game not found." />}
-      {loaded.status === "unreadable" && (
-        <p role="alert" className="text-danger">
-          The game could not be loaded. Check that browser storage is available and try again.
-        </p>
-      )}
+      <GameLoadProblem status={loaded.status} />
       {loaded.status === "found" && <ScoreboardContent initial={loaded.session} gameId={gameId} />}
     </>
   );
