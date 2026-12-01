@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "../components/Button";
+import { withRoster, type GameSession } from "../games/GameSession";
+import { useGameSetup } from "../games/GameSetupContext";
+import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster";
+import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
+import { scoreEntryPath } from "../routes/routePaths";
+import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
+import { loadGameSession } from "./loadGameSession";
+import RenamePlayerForm from "./RenamePlayerForm";
+
+const ROSTER_HEADING_ID = "confirmed-players-heading";
+
+function countLabel(count: number): string {
+  return `${count} ${count === 1 ? "player" : "players"}`;
+}
+
+function Notice({ message }: { message: string }) {
+  return <p className="text-text-muted">{message}</p>;
+}
+
+function RosterSection({ initial, gameId }: { initial: GameSession; gameId: string }) {
+  const { store } = useGameSetup();
+  const registry = usePlayerRegistry();
+  const navigate = useNavigate();
+  const [session, setSession] = useState(initial);
+  const [editing, setEditing] = useState<string | null>(null);
+  const { roster } = session;
+
+  function rename(from: string, rawName: string) {
+    const renamed = withRoster(session, renameRosterPlayer(roster, from, rawName));
+    store.save(renamed);
+    renamed.roster.forEach((name) => registry.registerPlayer(name));
+    setSession(renamed);
+    setEditing(null);
+  }
+
+  return (
+    <section aria-labelledby={ROSTER_HEADING_ID} className="rounded-lg border border-border bg-surface p-6">
+      <h2 id={ROSTER_HEADING_ID} className="font-heading text-lg font-bold">
+        Confirmed players
+      </h2>
+      <p className="mb-4 text-sm text-text-muted">{session.name} · {countLabel(roster.length)}</p>
+      {roster.length === 0 && <Notice message="No players are confirmed for this game." />}
+      <ConfirmedRosterGrid
+        names={roster}
+        onEdit={setEditing}
+        renderEditor={(name) =>
+          name === editing ? (
+            <RenamePlayerForm
+              currentName={name}
+              onRename={(rawName) => rename(name, rawName)}
+              onCancel={() => setEditing(null)}
+            />
+          ) : null
+        }
+      />
+      <Button className="mt-6" disabled={!canConfirmRoster(roster)} onClick={() => navigate(scoreEntryPath(gameId))}>
+        Begin Game
+      </Button>
+    </section>
+  );
+}
+
+export default function ScoreboardScreen() {
+  const { gameId = "" } = useParams();
+  const { store } = useGameSetup();
+  const [loaded] = useState(() => loadGameSession(store, gameId));
+
+  return (
+    <>
+      <h1>Scoreboard</h1>
+      {loaded.status === "missing" && <Notice message="Game not found." />}
+      {loaded.status === "unreadable" && (
+        <p role="alert" className="text-danger">
+          The game could not be loaded. Check that browser storage is available and try again.
+        </p>
+      )}
+      {loaded.status === "found" && <RosterSection initial={loaded.session} gameId={gameId} />}
+    </>
+  );
+}

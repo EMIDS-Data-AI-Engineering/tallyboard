@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { generatePath, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { addRosterPlayer, canConfirmRoster, toggleRosterPlayer, type SessionRoster } from "../gameSetup/sessionRoster";
+import { useGameSetup } from "../games/GameSetupContext";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { PersistenceError } from "../persistence/persistenceError";
-import { ROUTE_PATHS } from "../routes/routePaths";
+import { scoreboardPath } from "../routes/routePaths";
+import { confirmSessionRoster } from "./confirmSessionRoster";
 import { loadPlayers } from "./loadPlayers";
 import LoadFailedAlert from "./LoadFailedAlert";
 import NewPlayerCard from "./NewPlayerCard";
@@ -16,6 +18,7 @@ export default function AddPlayersScreen() {
   const registry = usePlayerRegistry();
   const { gameId } = useParams();
   const navigate = useNavigate();
+  const gameSetup = useGameSetup();
   const [{ players, failed }] = useState(() => loadPlayers(registry));
   const [roster, setRoster] = useState<SessionRoster>([]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -24,6 +27,7 @@ export default function AddPlayersScreen() {
   function confirmRoster() {
     try {
       registerRoster(registry, roster);
+      confirmSessionRoster(gameSetup, gameId ?? "", roster);
     } catch (failure) {
       if (!(failure instanceof PersistenceError)) {
         throw failure;
@@ -31,7 +35,7 @@ export default function AddPlayersScreen() {
       setSaveFailed(true);
       return;
     }
-    navigate(generatePath(ROUTE_PATHS.scoreboard, { gameId: gameId ?? "" }));
+    navigate(scoreboardPath(gameId ?? ""));
   }
 
   return (
