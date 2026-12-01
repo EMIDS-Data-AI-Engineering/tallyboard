@@ -67,11 +67,19 @@ stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-1
 
 ## Scoreboard (confirmed roster) screen
 
-`/games/:gameId` shows the confirmed roster before round one: one h1 'Scoreboard', then a 'Confirmed players' region with a responsive chip grid (`repeat(auto-fill, minmax(8.5rem, 1fr))`, so it wraps to one or two columns at 375px). Each chip has an **Edit name for <name>** button that opens an inline rename form; a blank name or a case-insensitive duplicate is refused with an announced error. A correction is saved on the game session and the corrected name is added to the player registry if it is not already there. The original saved name is never deleted, because it may be a different, correctly spelled player; removing a misspelt registry entry is left to a future registry-management story. **Begin Game** is enabled while at least one player is listed and opens Score Entry (still a placeholder). An unknown game shows 'Game not found.' and unreadable or corrupt stored data shows an alert, both under the same h1.
+`/games/:gameId` shows the confirmed roster before round one: one h1 'Scoreboard', then a 'Confirmed players' region with a responsive chip grid (`repeat(auto-fill, minmax(8.5rem, 1fr))`, so it wraps to one or two columns at 375px). Each chip has an **Edit name for <name>** button that opens an inline rename form; a blank name or a case-insensitive duplicate is refused with an announced error. A correction is saved on the game session and the corrected name is added to the player registry if it is not already there. The original saved name is never deleted, because it may be a different, correctly spelled player; removing a misspelt registry entry is left to a future registry-management story. **Begin Game** is enabled while at least one player is listed and opens Score Entry. An unknown game shows 'Game not found.' and unreadable or corrupt stored data shows an alert, both under the same h1.
 
 **Contrast (computed, WCAG relative luminance, light palette on the surface colour #FFFFFF).** text 16.46:1, text-muted 6.67:1, on-primary on primary 5.87:1, danger 6.54:1, and the Edit button's secondary border (#7B4FB8) is above 3:1. The plain `border` token measures only 1.35:1, so it is used on the non-interactive chip outline but not on any control boundary.
 
 **Live layout check (person-run, 1 Dec 2026, headless Microsoft Edge).** Full flow at 375x812: create a game, select 3 players, add a new player, confirm; the Scoreboard shows all 4, a duplicate rename is refused, a rename is saved, and Begin Game goes to `/games/<id>/score`. A 12-player roster at 1440x900 (6 columns), 768x1024 (4 columns), 375x812 and 375x500 (1 column) has no horizontal overflow, no clipped controls, and every chip is reachable. Automated jest-axe checks cover the list and edit states.
+
+## Score Entry screen
+
+`/games/:gameId/score?player=<name>` shows one h1 'Score Entry', a card with the player's name and `Round <n>`, and a form with a text input (so the minus sign works on iOS) and **Confirm score**. Tapping a player card on the Scoreboard (active games only) opens it. Only whole numbers are accepted (`-5`, `0`, `42`); anything else, including empty, blocks submission with an announced message and `aria-invalid`. There is one score per player per round: if one exists the input is pre-filled, and confirming a different value shows an inline 'Overwrite existing score?' panel (old value, new value, new total) with **Yes, overwrite** and **Cancel**. A successful save returns to the Scoreboard; a failed save shows an alert and stays. With no or an unknown `player`, the player cards are offered instead; an ended game shows no form.
+
+The current round is 1, or the highest round already scored; nothing advances rounds yet (TAL-16 replaces `currentRound`). Scores are keyed by player name, so renaming a player who has scores orphans them.
+
+**Live layout check (pending, person-run):** 1440, 768, 375 and 375x500 widths are not yet verified in a browser. Automated jest-axe checks cover the form and the overwrite panel.
 
 ## App shell and brand
 

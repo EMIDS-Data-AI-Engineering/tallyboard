@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import type { GameSession } from "../../src/games/GameSession";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "./routing";
 
@@ -36,7 +37,7 @@ export async function openGameAt(path: string, { scores = [], completedAt = null
   inMemory.save(sessionWith(scores, completedAt));
   const saveAttempts: unknown[] = [];
   const sessionStore = {
-    find: inMemory.find,
+    find: inMemory.find as (id: string) => GameSession | null,
     save: (session: unknown) => {
       saveAttempts.push(session);
       if (failSaves) throw new Error("storage is full");

@@ -30,13 +30,14 @@ function Notice({ message }: { message: string }) {
 }
 
 function StandingsSection({ session }: { session: GameSession }) {
+  const entryHref = isGameActive(session) ? (player: string) => scoreEntryPath(session.id, player) : undefined;
   return (
     <section aria-labelledby={STANDINGS_HEADING_ID}>
       <h2 id={STANDINGS_HEADING_ID} className={`mb-4 ${CARD_HEADING_CLASSES}`}>
         Live standings
       </h2>
       {!isGameActive(session) && <p className="mb-4 text-text-muted">This game has ended.</p>}
-      <PlayerScoreGrid standings={playerStandings(session)} />
+      <PlayerScoreGrid standings={playerStandings(session)} entryHref={entryHref} />
     </section>
   );
 }

@@ -7,6 +7,7 @@ import HomeScreen from "../screens/HomeScreen";
 import NotFoundScreen from "../screens/NotFoundScreen";
 import PlaceholderScreen from "../screens/PlaceholderScreen";
 import PlayerRegistryScreen from "../screens/PlayerRegistryScreen";
+import ScoreEntryScreen from "../screens/ScoreEntryScreen";
 import ScoreboardScreen from "../screens/ScoreboardScreen";
 import { ROUTE_PATHS } from "./routePaths";
 
@@ -26,7 +27,7 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   placeholder(ROUTE_PATHS.savedGames, "Saved Games"),
   { path: ROUTE_PATHS.scoreboard, title: "Scoreboard", element: <ScoreboardScreen /> },
   { path: ROUTE_PATHS.addPlayers, title: "Add Players", element: <AddPlayersScreen /> },
-  placeholder(ROUTE_PATHS.scoreEntry, "Score Entry"),
+  { path: ROUTE_PATHS.scoreEntry, title: "Score Entry", element: <ScoreEntryScreen /> },
   placeholder(ROUTE_PATHS.roundSummary, "Round Summary"),
   placeholder(ROUTE_PATHS.gameSummary, "Game Summary"),
   placeholder(ROUTE_PATHS.resumeGame, "Resume Game"),
