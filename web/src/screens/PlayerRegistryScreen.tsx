@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Input } from "../components/Input";
 import { PersistenceError } from "../persistence/persistenceError";
 import type { PlayerRegistry, RegisteredPlayer } from "../playerRegistry/PlayerRegistry";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
@@ -36,16 +37,15 @@ export default function PlayerRegistryScreen() {
   return (
     <>
       <h1>Player Registry</h1>
+      <p className="text-text-muted">Browse, search and manage all saved players.</p>
       {failed && <p role="alert" className="text-danger">{LOAD_FAILED_MESSAGE}</p>}
       <AddPlayerForm registry={registry} onRegistered={() => setLoad(loadPlayers(registry))} />
-      <label htmlFor="player-filter">Filter players</label>
-      <input
+      <Input
         id="player-filter"
-        type="search"
+        label="Filter players"
+        placeholder="Name…"
         value={query}
-        onChange={(event) =>
-          setSearchParams(withFilterQuery(searchParams, event.target.value), { replace: true })
-        }
+        onValueChange={(value) => setSearchParams(withFilterQuery(searchParams, value), { replace: true })}
       />
       <RegisteredPlayerList names={visibleNames} />
     </>

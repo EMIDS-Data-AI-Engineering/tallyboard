@@ -52,3 +52,5 @@ Run `npm run dev` in `web/` and open `/gallery.html` (dev server only). Check at
 `tallyboard.player-registry.v1` and survive a browser restart. Names are trimmed, internal whitespace is
 collapsed and the text is NFC-normalised; a name differing only in letter case from a stored one reuses the
 stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-19 adds backend sync.
+
+**Live layout check (person-run, 1 Dec 2026, headless Microsoft Edge, 25 players).** At 1440x900, 768x1024, 375x812 and 375x500 the registered-players list scrolls, Player 25 is reachable after scrolling, there is no horizontal overflow and no control is clipped.

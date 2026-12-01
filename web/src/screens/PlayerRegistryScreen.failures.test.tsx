@@ -38,6 +38,6 @@ describe("Player Registry storage failures", () => {
     submitName("Sofia");
 
     expect(screen.getByRole("alert").textContent).toContain("could not be saved");
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 });
