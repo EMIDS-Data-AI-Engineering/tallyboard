@@ -8,6 +8,8 @@ import { PersistenceError } from "../persistence/persistenceError";
 const screenModule = "./CreateGameScreen";
 const contextModule = "../games/GameSetupContext";
 const storeModule = "../games/GameSessionStore";
+const retentionContextModule = "../savedGames/SavedGameRetentionContext";
+const retentionModule = "../savedGames/SavedGameRetention";
 const routerPackage = "react-router-dom";
 const GAME_ID = "game-42";
 const STORAGE_KEY = `tallyboard.game:${GAME_ID}`;
@@ -27,6 +29,8 @@ async function renderScreen(chooseStore?: (local: ReturnType<typeof createInMemo
   const { default: CreateGameScreen } = await import(/* @vite-ignore */ screenModule);
   const { GameSetupProvider } = await import(/* @vite-ignore */ contextModule);
   const { createLocalGameSessionStore } = await import(/* @vite-ignore */ storeModule);
+  const { SavedGameRetentionProvider } = await import(/* @vite-ignore */ retentionContextModule);
+  const { inMemorySavedGameRetention } = await import(/* @vite-ignore */ retentionModule);
   const { createMemoryRouter, RouterProvider } = await import(/* @vite-ignore */ routerPackage);
   const local = createInMemoryLocalStore();
   const store = chooseStore ? chooseStore(local) : createLocalGameSessionStore(local);
@@ -38,7 +42,11 @@ async function renderScreen(chooseStore?: (local: ReturnType<typeof createInMemo
   const router = createMemoryRouter(routes, { initialEntries: ["/games/new"] });
   const setup = { store, clock: () => CLOCK_MOMENT, generateId: () => GAME_ID };
   const view = render(
-    createElement(GameSetupProvider, setup, createElement(RouterProvider, { router })),
+    createElement(
+      GameSetupProvider,
+      setup,
+      createElement(SavedGameRetentionProvider, { retention: inMemorySavedGameRetention([]) }, createElement(RouterProvider, { router })),
+    ),
   );
   return { router, local, ...view };
 }

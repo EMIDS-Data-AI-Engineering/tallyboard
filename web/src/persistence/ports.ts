@@ -24,3 +24,9 @@ export interface RemoteRecordStore {
   /** Resolves null when the backend holds no record for the key. */
   get(key: string): Promise<unknown | null>;
 }
+
+/** A local store that can also forget a key. */
+export interface RemovableLocalStore extends LocalStore {
+  /** Throws PersistenceError("local-write-failed") when the key cannot be removed. */
+  remove(key: string): void;
+}

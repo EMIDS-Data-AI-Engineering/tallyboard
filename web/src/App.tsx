@@ -11,6 +11,9 @@ import { GameSetupProvider } from "./games/GameSetupContext";
 import { createSaveStatusBoard } from "./games/saveStatusBoard";
 import { PlayerRegistryProvider } from "./playerRegistry/PlayerRegistryContext";
 import { createStoredPlayerRegistry } from "./playerRegistry/storedPlayerRegistry";
+import { createLocalPendingSyncLedger } from "./persistence/localPendingSyncLedger";
+import { SavedGameRetentionProvider } from "./savedGames/SavedGameRetentionContext";
+import { createStoredSavedGameRetention } from "./savedGames/storedSavedGameRetention";
 import { SavedGameCatalogProvider } from "./savedGames/SavedGameCatalogContext";
 import { createStoredSavedGameCatalog } from "./savedGames/storedSavedGameCatalog";
 
@@ -19,6 +22,7 @@ const clock = () => new Date();
 const persistence = createBrowserPersistence();
 const saveStatus = createSaveStatusBoard();
 const localStore = createLocalStorageStore(window.localStorage);
+const savedGameRetention = createStoredSavedGameRetention(localStore, createLocalPendingSyncLedger(localStore));
 const savedGameCatalog = createStoredSavedGameCatalog(localStore);
 // The player registry stays local-only; only games are synced.
 const playerRegistry = createStoredPlayerRegistry(localStore);
@@ -40,7 +44,9 @@ export default function App() {
     <SavedGameCatalogProvider catalog={savedGameCatalog}>
       <PlayerRegistryProvider registry={playerRegistry}>
         <GameSetupProvider {...gameSetup}>
-          <RouterProvider router={router} />
+          <SavedGameRetentionProvider retention={savedGameRetention}>
+            <RouterProvider router={router} />
+          </SavedGameRetentionProvider>
         </GameSetupProvider>
       </PlayerRegistryProvider>
     </SavedGameCatalogProvider>

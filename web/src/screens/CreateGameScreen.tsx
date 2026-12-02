@@ -6,6 +6,12 @@ import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { createGameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { resolveGameName } from "../games/resolveGameName";
+import type { GameSession } from "../games/GameSession";
+import { saveNewGame } from "../savedGames/saveNewGame";
+import type { SavedGameRow } from "../savedGames/SavedGameCatalog";
+import { useSavedGameRetention } from "../savedGames/SavedGameRetentionContext";
+import OldestGameOverwritePanel from "./OldestGameOverwritePanel";
+import { useOldestGameOverwrite } from "./useOldestGameOverwrite";
 import { addPlayersPath, ROUTE_PATHS } from "../routes/routePaths";
 
 const SAVE_FAILED_MESSAGE = "The game could not be saved. Please try again.";
@@ -16,15 +22,12 @@ export default function CreateGameScreen() {
   const [rawName, setRawName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  function createGame() {
-    const resolution = resolveGameName(rawName, clock());
-    if (!resolution.ok) {
-      setProblem(resolution.reason);
-      return;
-    }
-    const session = createGameSession({ id: generateId(), name: resolution.name, clock });
+  const retention = useSavedGameRetention();
+  const overwrite = useOldestGameOverwrite();
+
+  function save(session: GameSession, oldest: SavedGameRow | null) {
     try {
-      store.save(session);
+      saveNewGame({ session, overwrite: oldest, store, retention });
     } catch {
       setProblem(SAVE_FAILED_MESSAGE);
       return;
@@ -32,8 +35,36 @@ export default function CreateGameScreen() {
     navigate(addPlayersPath(session.id));
   }
 
+  function findOldestToOverwrite(): SavedGameRow | null | undefined {
+    try {
+      return retention.findGameToOverwrite();
+    } catch {
+      setProblem(SAVE_FAILED_MESSAGE);
+      return undefined;
+    }
+  }
+
+  function createGame() {
+    const resolution = resolveGameName(rawName, clock());
+    if (!resolution.ok) {
+      setProblem(resolution.reason);
+      return;
+    }
+    const session = createGameSession({ id: generateId(), name: resolution.name, clock });
+    const oldest = findOldestToOverwrite();
+    if (oldest === undefined) return;
+    if (oldest === null) save(session, null);
+    else overwrite.open({ session, oldest });
+  }
+
+  function proceedWithOverwrite() {
+    const confirmed = overwrite.proceed();
+    if (confirmed !== null) save(confirmed.session, confirmed.oldest);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setProblem(null);
     createGame();
   }
 
@@ -54,8 +85,11 @@ export default function CreateGameScreen() {
             {problem}
           </p>
         )}
+        {overwrite.pending && (
+          <OldestGameOverwritePanel game={overwrite.pending.oldest} onProceed={proceedWithOverwrite} onCancel={overwrite.cancel} />
+        )}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit">Create &amp; add players</Button>
+          <Button ref={overwrite.createButton} type="submit">Create &amp; add players</Button>
           <Button type="button" variant="secondary" onClick={() => navigate(ROUTE_PATHS.home)}>
             Cancel
           </Button>
