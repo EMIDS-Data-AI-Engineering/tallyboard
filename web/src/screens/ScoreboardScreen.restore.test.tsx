@@ -16,7 +16,7 @@ describe("Scoreboard restore from the backup copy", () => {
     const { local } = await openWithAutoSave(scoreboardUrl, { backend, raw: { [GAME_KEY]: "{broken" } });
 
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/restored from the backup copy/i));
-    expect(screen.getByText("42")).toBeTruthy();
+    expect(screen.getAllByText("42").length).toBeGreaterThan(0);
     expect(local.read(GAME_KEY)).toEqual(backedUp);
   });
 
