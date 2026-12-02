@@ -29,6 +29,7 @@ describe("Player Registry storage failures", () => {
   it("shows an alert and no success status when saving fails", async () => {
     const failingStore: LocalStore = {
       read: () => null,
+      keys: () => [],
       write: () => {
         throw new PersistenceError("local-write-failed", "Storage is full.");
       },

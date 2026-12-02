@@ -8,14 +8,18 @@ export interface GameSessionStore {
   find(id: string): GameSession | null;
 }
 
-const GAME_KEY_PREFIX = "tallyboard.game:";
+export const GAME_KEY_PREFIX = "tallyboard.game:";
+
+export const gameKey = (id: string): string => `${GAME_KEY_PREFIX}${id}`;
+
+/** The game id a storage key belongs to, or null for a key that is not a game's. */
+export const gameIdOfKey = (key: string): string | null => (key.startsWith(GAME_KEY_PREFIX) ? key.slice(GAME_KEY_PREFIX.length) : null);
 
 export function createLocalGameSessionStore(local: LocalStore): GameSessionStore {
-  const keyFor = (id: string) => `${GAME_KEY_PREFIX}${id}`;
   return {
-    save: (session) => local.write(keyFor(session.id), session),
+    save: (session) => local.write(gameKey(session.id), session),
     find: (id) => {
-      const stored = local.read(keyFor(id));
+      const stored = local.read(gameKey(id));
       return stored === null ? null : parseGameSession(stored);
     },
   };

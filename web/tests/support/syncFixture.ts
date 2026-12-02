@@ -8,7 +8,8 @@ const ledgerModule = "../../src/persistence/localPendingSyncLedger";
 export const PENDING_LEDGER_KEY = "tallyboard.sync.pending";
 export const GAME_KEY = "tallyboard.game:g1";
 
-export async function buildService(remote: RemoteRecordStore, local: LocalStore & { backing?: Map<string, string> } = createInMemoryLocalStore()) {
+export async function buildService<Local extends LocalStore = ReturnType<typeof createInMemoryLocalStore>>(remote: RemoteRecordStore, suppliedLocal?: Local) {
+  const local = (suppliedLocal ?? createInMemoryLocalStore()) as Local;
   const { createPersistenceService } = await import(/* @vite-ignore */ serviceModule);
   const { createLocalPendingSyncLedger } = await import(/* @vite-ignore */ ledgerModule);
   const service = createPersistenceService({ local, remote, ledger: createLocalPendingSyncLedger(local) });

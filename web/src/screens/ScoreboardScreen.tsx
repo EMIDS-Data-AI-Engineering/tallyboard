@@ -23,9 +23,11 @@ import RoundScoresTable from "./RoundScoresTable";
 import UndoNotice from "./UndoNotice";
 import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
-import { loadGameSession } from "./loadGameSession";
 import RenamePlayerForm from "./RenamePlayerForm";
 import RoundProgress from "./RoundProgress";
+import SaveStatusLine from "./SaveStatusLine";
+import { useSaveStatus } from "./useSaveStatus";
+import { useRestoredGameSession } from "./useRestoredGameSession";
 
 const ROSTER_HEADING_ID = "confirmed-players-heading";
 const STANDINGS_HEADING_ID = "live-standings-heading";
@@ -146,6 +148,8 @@ function ScoreboardContent({
 }) {
   const [session, setSession] = useState(initial);
   const { notice, failed, undo, closeNotice } = useScoreUndo(session, setSession);
+  const { saveStatus } = useGameSetup();
+  const savedStatus = useSaveStatus(saveStatus, gameId);
 
   function changeSession(changed: GameSession) {
     if (changed.round !== session.round) closeNotice();
@@ -165,6 +169,7 @@ function ScoreboardContent({
       notice={notice}
       total={playerTotal(session, notice.change.player)}
       failed={failed}
+      savedAt={savedStatus?.kind === "saved" ? savedStatus.at : undefined}
       onUndo={undo}
       onExpire={closeNotice}
     />
@@ -172,6 +177,7 @@ function ScoreboardContent({
   const roundFirst = hasGameStarted(session);
   return (
     <Stack gap="cards">
+      <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
       {roundFirst && roundProgress}
       {roundFirst && undoNotice}
       <RosterSection
@@ -190,16 +196,15 @@ function ScoreboardContent({
 
 export default function ScoreboardScreen() {
   const { gameId = "" } = useParams();
-  const { store } = useGameSetup();
-  const [loaded] = useState(() => loadGameSession(store, gameId));
+  const { store, backup } = useGameSetup();
+  const loaded = useRestoredGameSession(store, backup, gameId);
+  const session = loaded.status === "found" || loaded.status === "restored" ? loaded.session : null;
 
   return (
     <>
       <PageHeader title="Scoreboard" />
       <GameLoadProblem status={loaded.status} />
-      {loaded.status === "found" && (
-        <ScoreboardContent initial={loaded.session} gameId={gameId} />
-      )}
+      {session && <ScoreboardContent initial={session} gameId={gameId} />}
     </>
   );
 }

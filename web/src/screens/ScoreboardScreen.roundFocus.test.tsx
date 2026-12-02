@@ -21,6 +21,7 @@ const throwingStore: LocalStore = {
   read: () => {
     throw new Error("storage disabled");
   },
+  keys: () => [],
   write: () => {
     throw new Error("storage disabled");
   },
