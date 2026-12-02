@@ -7,13 +7,16 @@ export interface ConfirmationPanelProps {
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Which button takes focus when the panel appears; defaults to the confirm button. */
+  initialFocus?: "confirm" | "cancel";
   children: ReactNode;
 }
 
-/** Inline decision panel; takes focus on its confirm button when it appears so the decision is announced. */
-export default function ConfirmationPanel({ titleId, title, confirmLabel, onConfirm, onCancel, children }: ConfirmationPanelProps) {
+/** Inline decision panel; takes focus on its confirm button (or Cancel, when asked) when it appears so the decision is announced. */
+export default function ConfirmationPanel({ titleId, title, confirmLabel, onConfirm, onCancel, initialFocus = "confirm", children }: ConfirmationPanelProps) {
   const confirmButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => confirmButton.current?.focus(), []);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => (initialFocus === "cancel" ? cancelButton : confirmButton).current?.focus(), [initialFocus]);
   return (
     <div role="alert" aria-labelledby={titleId} className="mt-6 rounded-md border-2 border-primary bg-surface p-4">
       <p id={titleId} className="font-bold text-text">
@@ -24,7 +27,7 @@ export default function ConfirmationPanel({ titleId, title, confirmLabel, onConf
         <Button ref={confirmButton} className="min-h-11" onClick={onConfirm}>
           {confirmLabel}
         </Button>
-        <Button variant="secondary" className="min-h-11" onClick={onCancel}>
+        <Button ref={cancelButton} variant="secondary" className="min-h-11" onClick={onCancel}>
           Cancel
         </Button>
       </div>
