@@ -1,6 +1,5 @@
 import { gameKey } from "../games/GameSessionStore";
 import type { PendingSyncLedger, RemovableLocalStore } from "../persistence/ports";
-import { gamesBeyondSavedGameLimit } from "./savedGameLimit";
 import { gameToOverwriteIn, type SavedGameRetention } from "./SavedGameRetention";
 import { createStoredSavedGameCatalog } from "./storedSavedGameCatalog";
 
@@ -9,7 +8,6 @@ export function createStoredSavedGameRetention(local: RemovableLocalStore, ledge
   const catalog = createStoredSavedGameCatalog(local);
   return {
     findGameToOverwrite: () => gameToOverwriteIn(catalog.listSavedGames()),
-    listGamesBeyondLimit: () => gamesBeyondSavedGameLimit(catalog.listSavedGames()),
     removeSavedGame(id) {
       local.remove(gameKey(id));
       ledger.remove(gameKey(id));

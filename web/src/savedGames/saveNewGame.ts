@@ -12,7 +12,7 @@ interface SaveNewGameRequest {
 
 /**
  * Saves first and removes second, so a failed save never loses the game it would have replaced.
- * The confirmed game goes first, then any games left beyond the limit, so the count comes back down to five.
+ * Only the game the user was warned about is removed; nothing else is ever deleted.
  * A failed save throws; a failed removal leaves games in place and is returned for the caller to report.
  */
 export function saveNewGame({ session, overwrite, store, retention }: SaveNewGameRequest): { removalError: unknown } {
@@ -23,7 +23,6 @@ export function saveNewGame({ session, overwrite, store, retention }: SaveNewGam
 function attemptRemoval(retention: SavedGameRetention, overwrite: SavedGameRow | null): unknown {
   try {
     if (overwrite !== null) retention.removeSavedGame(overwrite.id);
-    retention.listGamesBeyondLimit().forEach((excess) => retention.removeSavedGame(excess.id));
     return null;
   } catch (error) {
     return error;

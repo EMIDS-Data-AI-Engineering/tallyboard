@@ -7,6 +7,7 @@ import { createGameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { resolveGameName } from "../games/resolveGameName";
 import type { GameSession } from "../games/GameSession";
+import { SAVED_GAME_LIMIT } from "../savedGames/savedGameLimit";
 import { saveNewGame } from "../savedGames/saveNewGame";
 import type { SavedGameRow } from "../savedGames/SavedGameCatalog";
 import { useSavedGameRetention } from "../savedGames/SavedGameRetentionContext";
@@ -15,7 +16,7 @@ import { useOldestGameOverwrite } from "./useOldestGameOverwrite";
 import { addPlayersPath, ROUTE_PATHS } from "../routes/routePaths";
 
 const SAVE_FAILED_MESSAGE = "The game could not be saved. Please try again.";
-const REMOVAL_FAILED_MESSAGE = "The new game was saved, but the oldest saved game could not be removed, so more than five games are stored.";
+const REMOVAL_FAILED_MESSAGE = `The new game was saved, but the oldest saved game could not be removed, so more than ${SAVED_GAME_LIMIT} games are stored.`;
 
 export default function CreateGameScreen() {
   const navigate = useNavigate();
