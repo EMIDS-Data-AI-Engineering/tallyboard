@@ -39,3 +39,15 @@ export function scoreEntryPath(gameId: string, player?: string, round?: number):
 export function gameSummaryPath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.gameSummary, gameId);
 }
+
+export const RETURN_QUERY_PARAM = "return";
+
+export const SUMMARY_RETURN = "summary";
+
+export function roundSummaryPath(gameId: string, round: number): string {
+  return fillGameId(ROUTE_PATHS.roundSummary, gameId).replace(":round", String(round));
+}
+
+export function summaryEditPath(gameId: string, player: string, round: number): string {
+  return `${scoreEntryPath(gameId, player, round)}&${RETURN_QUERY_PARAM}=${SUMMARY_RETURN}`;
+}
