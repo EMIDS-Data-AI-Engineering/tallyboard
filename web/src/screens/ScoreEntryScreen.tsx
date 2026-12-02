@@ -12,11 +12,12 @@ import type { ScoreChange } from "../games/ScoreChange";
 import { recordScore } from "../games/recordScore";
 import { removeScore } from "../games/removeScore";
 import PageHeader from "../layout/PageHeader";
-import { PLAYER_QUERY_PARAM, scoreboardPath, scoreEntryPath } from "../routes/routePaths";
+import { PLAYER_QUERY_PARAM, RETURN_QUERY_PARAM, scoreEntryPath } from "../routes/routePaths";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import { loadGameSession } from "./loadGameSession";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import EditRoundBanner from "./EditRoundBanner";
+import { scoreEntryReturn } from "./scoreEntryReturn";
 import { requestedRound } from "./requestedRound";
 import RoundBanner from "./RoundBanner";
 import ScoreEntryForm from "./ScoreEntryForm";
@@ -44,6 +45,7 @@ function RoundHeading({ session, player, round }: ScoreEntryCardProps) {
 function ScoreEntryCard({ session, player, round }: ScoreEntryCardProps) {
   const { store, clock } = useGameSetup();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const existing = existingScore(session, player, round);
 
   function saveAndReturn(updated: () => GameSession, change?: ScoreChange): boolean {
@@ -52,7 +54,8 @@ function ScoreEntryCard({ session, player, round }: ScoreEntryCardProps) {
     } catch {
       return false;
     }
-    navigate(scoreboardPath(session.id), { state: change });
+    const { to, state } = scoreEntryReturn(params.get(RETURN_QUERY_PARAM), session.id, round, change);
+    navigate(to, { state });
     return true;
   }
 

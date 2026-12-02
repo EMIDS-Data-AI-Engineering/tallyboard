@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Button } from "../components/Button";
+import { ButtonLink } from "../components/ButtonLink";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { isRoundFullyScored } from "../games/isRoundFullyScored";
 import { unscoredPlayers } from "../games/unscoredPlayers";
 import type { GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
+import { roundSummaryPath } from "../routes/routePaths";
+import { useLocation } from "react-router-dom";
+import { asksForRoundHeadingFocus } from "./roundHeadingFocus";
 import { dismissPrompt, isPromptDismissed } from "./roundPromptDismissal";
 import { useAdvanceRound } from "./useAdvanceRound";
 
-const ROUND_HEADING_ID = "round-progress-heading";
+export const ROUND_HEADING_ID = "round-progress-heading";
 
 function playersLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;
@@ -65,6 +69,7 @@ export default function RoundProgress({
   onSessionChange,
 }: RoundProgressProps) {
   const { promptDismissals } = useGameSetup();
+  const { state: navigationState } = useLocation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
   const nextRoundRef = useRef<HTMLButtonElement>(null);
@@ -82,7 +87,9 @@ export default function RoundProgress({
 
   // Only on opening the Scoreboard: bring an unanswered prompt into view and have it announced.
   useEffect(() => {
-    promptRef.current?.focus();
+    if (asksForRoundHeadingFocus(navigationState)) headingRef.current?.focus();
+    else promptRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function dismiss() {
@@ -115,6 +122,11 @@ export default function RoundProgress({
         <Button ref={nextRoundRef} onClick={advance}>
           Next Round
         </Button>
+        {isRoundFullyScored(session) && (
+          <ButtonLink to={roundSummaryPath(id, round)} variant="secondary">
+            View Round Summary
+          </ButtonLink>
+        )}
         <span className="text-text-muted">{pendingHint(pending)}</span>
       </div>
       {promptShowing && (
