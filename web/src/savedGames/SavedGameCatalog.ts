@@ -1,5 +1,6 @@
 import { parseGameSession } from "../games/GameSession";
 import { isGameActive } from "../games/completeGame";
+import { roundsScored } from "../games/roundsScored";
 
 export interface ReadableSavedGame {
   readable: true;
@@ -8,6 +9,8 @@ export interface ReadableSavedGame {
   createdAt: string;
   active: boolean;
   round: number;
+  players: number;
+  roundsScored: number;
 }
 
 export interface UnreadableSavedGame {
@@ -27,7 +30,16 @@ export interface SavedGameCatalog {
 export function toSavedGameRow(id: string, stored: unknown): SavedGameRow {
   try {
     const session = parseGameSession(stored);
-    return { readable: true, id, name: session.name, createdAt: session.createdAt, active: isGameActive(session), round: session.round };
+    return {
+      readable: true,
+      id,
+      name: session.name,
+      createdAt: session.createdAt,
+      active: isGameActive(session),
+      round: session.round,
+      players: session.roster.length,
+      roundsScored: roundsScored(session),
+    };
   } catch {
     return { readable: false, id };
   }
