@@ -43,6 +43,8 @@ export interface RenderOptions {
   store?: LocalStore;
   /** Game session store, optionally pre-seeded (for example with a confirmed roster). Defaults to a fresh in-memory store. */
   sessionStore?: GameSessionStore;
+  /** Session-scoped store of dismissed round prompts. Defaults to a fresh in-memory store. */
+  promptDismissals?: LocalStore;
 }
 
 async function withPlayerRegistry(store: LocalStore, children: ReactElement): Promise<ReactElement> {
@@ -56,11 +58,15 @@ async function withPlayerRegistry(store: LocalStore, children: ReactElement): Pr
   }
 }
 
-async function withGameSetup(children: ReactElement, sessionStore?: GameSessionStore): Promise<ReactElement> {
+async function withGameSetup(
+  children: ReactElement,
+  sessionStore?: GameSessionStore,
+  promptDismissals: LocalStore = createInMemoryLocalStore(),
+): Promise<ReactElement> {
   try {
     const { GameSetupProvider } = await import(/* @vite-ignore */ gameSetupContextModule);
     const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ gameSessionStoreModule);
-    const setup = { store: sessionStore ?? createInMemoryGameSessionStore(), clock: () => FIXED_NOW, generateId: () => CREATED_GAME_ID };
+    const setup = { store: sessionStore ?? createInMemoryGameSessionStore(), clock: () => FIXED_NOW, generateId: () => CREATED_GAME_ID, promptDismissals };
     return createElement(GameSetupProvider, setup, children);
   } catch {
     // Games modules not built yet: render without a provider so unrelated route tests keep running.
@@ -71,7 +77,7 @@ async function withGameSetup(children: ReactElement, sessionStore?: GameSessionS
 export async function renderAt(
   path: string,
   savedGames: readonly unknown[] = [],
-  { store = createInMemoryLocalStore(), sessionStore }: RenderOptions = {},
+  { store = createInMemoryLocalStore(), sessionStore, promptDismissals }: RenderOptions = {},
 ) {
   const { createMemoryRouter, RouterProvider } = await import(/* @vite-ignore */ routerPackage);
   const { appRoutes } = await import(/* @vite-ignore */ routeTableModule);
@@ -80,6 +86,6 @@ export async function renderAt(
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const catalog = inMemorySavedGameCatalog(savedGames);
   const routed = createElement(SavedGameCatalogProvider, { catalog }, createElement(RouterProvider, { router }));
-  const view = render(await withGameSetup(await withPlayerRegistry(store, routed), sessionStore));
+  const view = render(await withGameSetup(await withPlayerRegistry(store, routed), sessionStore, promptDismissals));
   return { router, store, sessionStore: sessionStore as SeededGameSessionStore, ...view };
 }

@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import type { GameSession } from "../../src/games/GameSession";
+import type { LocalStore } from "../../src/persistence/ports";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "./routing";
 
@@ -13,7 +14,9 @@ export interface SeedScore {
 
 export const ROSTER = ["Sofia", "Jane Doe"];
 
-export function sessionWith(scores: SeedScore[] = [], completedAt: string | null = null) {
+const highestRound = (scores: SeedScore[]) => scores.reduce((highest, entry) => Math.max(highest, entry.round), 1);
+
+export function sessionWith(scores: SeedScore[] = [], completedAt: string | null = null, round = highestRound(scores)) {
   return {
     id: SAMPLE_GAME_ID,
     name: "Friday Rummy",
@@ -21,20 +24,27 @@ export function sessionWith(scores: SeedScore[] = [], completedAt: string | null
     roster: ROSTER,
     scores,
     completedAt,
+    round,
   };
 }
 
 interface OpenOptions {
+  round?: number;
+  /** Session-scoped store of dismissed round prompts; pass one store to several renders to share it. */
+  promptDismissals?: LocalStore;
   scores?: SeedScore[];
   completedAt?: string | null;
   failSaves?: boolean;
 }
 
 /** Opens a route of the seeded game; the session store records every save attempt. */
-export async function openGameAt(path: string, { scores = [], completedAt = null, failSaves = false }: OpenOptions = {}) {
+export async function openGameAt(
+  path: string,
+  { scores = [], completedAt = null, failSaves = false, round, promptDismissals = createInMemoryLocalStore() }: OpenOptions = {},
+) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
   const inMemory = createInMemoryGameSessionStore();
-  inMemory.save(sessionWith(scores, completedAt));
+  inMemory.save(sessionWith(scores, completedAt, round));
   const saveAttempts: unknown[] = [];
   const sessionStore = {
     find: inMemory.find as (id: string) => GameSession | null,
@@ -44,8 +54,8 @@ export async function openGameAt(path: string, { scores = [], completedAt = null
       inMemory.save(session);
     },
   };
-  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore });
-  return { ...view, sessionStore, saveAttempts };
+  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore, promptDismissals });
+  return { ...view, sessionStore, saveAttempts, promptDismissals };
 }
 
 export const scoreEntryUrl = (player: string) => `/games/${SAMPLE_GAME_ID}/score?player=${encodeURIComponent(player)}`;

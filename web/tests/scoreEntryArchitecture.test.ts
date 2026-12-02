@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { webRoot } from "./webRoot";
 
-const SCORE_MODULES = ["currentRound.ts", "recordScore.ts", "removeScore.ts"];
+const SCORE_MODULES = ["currentRound.ts", "recordScore.ts", "removeScore.ts", "advanceRound.ts", "isRoundFullyScored.ts", "unscoredPlayers.ts"];
 const OUTWARD_IMPORT =
   /from\s+["'](react|react-dom|react-router-dom|[^"']*screens\/[^"']*|[^"']*persistence\/(?!ports["'])[^"']*)["']/;
 
