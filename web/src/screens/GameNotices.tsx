@@ -1,5 +1,6 @@
 import type { SyncFailureReason } from "../games/saveStatus";
-import type { ReadableSavedGame } from "../savedGames/SavedGameCatalog";
+import type { ReadableSavedGame, SavedGameRow } from "../savedGames/SavedGameCatalog";
+import { SAVED_GAME_LIMIT } from "../savedGames/savedGameLimit";
 import { savedTimeLabel } from "./savedTimeLabel";
 import type { RestoredGameLoad } from "./useRestoredGameSession";
 
@@ -26,6 +27,14 @@ export const saveSyncFailedMessage = (reason: SyncFailureReason): string =>
   reason === "unconfigured" ? SYNC_UNCONFIGURED_MESSAGE : SYNC_FAILED_MESSAGE;
 
 export const savedGameStateLabel = ({ active, round }: ReadableSavedGame): string => (active ? `Active (Round ${round})` : "Ended");
+
+export const OLDEST_GAME_OVERWRITE_TITLE = "Replace the oldest saved game?";
+
+const describeOldestGame = (game: SavedGameRow): string =>
+  game.readable ? `"${game.name}" (${game.active ? "in progress" : "ended"})` : "an unreadable saved game";
+
+export const oldestGameWarning = (game: SavedGameRow): string =>
+  `The limit of ${SAVED_GAME_LIMIT} saved games has been reached. Saving this one means ${describeOldestGame(game)}, the oldest, will be overwritten.`;
 
 export function Notice({ message }: { message: string }) {
   return <p className="mb-4 text-text-muted">{message}</p>;

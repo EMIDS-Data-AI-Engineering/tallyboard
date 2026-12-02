@@ -1,9 +1,9 @@
 import { PersistenceError } from "./persistenceError";
-import type { LocalStore } from "./ports";
+import type { RemovableLocalStore } from "./ports";
 
-type StorageLike = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "key" | "length">>;
+type StorageLike = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "key" | "length" | "removeItem">>;
 
-export function createLocalStorageStore(storage: StorageLike): LocalStore {
+export function createLocalStorageStore(storage: StorageLike): RemovableLocalStore {
   return {
     read(key) {
       const raw = readRaw(storage, key);
@@ -16,10 +16,22 @@ export function createLocalStorageStore(storage: StorageLike): LocalStore {
         throw new PersistenceError("local-write-failed", `Could not save "${key}" to browser storage.`);
       }
     },
+    remove(key) {
+      removeItem(storage, key);
+    },
     keys(prefix) {
       return storedKeys(storage).filter((key) => key.startsWith(prefix));
     },
   };
+}
+
+function removeItem(storage: StorageLike, key: string): void {
+  try {
+    if (typeof storage.removeItem !== "function") throw new Error("removeItem is unavailable");
+    storage.removeItem(key);
+  } catch {
+    throw new PersistenceError("local-write-failed", `Could not remove "${key}" from browser storage.`);
+  }
 }
 
 function readRaw(storage: Pick<Storage, "getItem">, key: string): string | null {
