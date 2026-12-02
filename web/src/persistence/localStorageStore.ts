@@ -11,7 +11,7 @@ export function createLocalStorageStore(storage: Pick<Storage, "getItem" | "setI
       try {
         storage.setItem(key, JSON.stringify(value));
       } catch {
-        throw new PersistenceError("local-write-failed", `Could not save "${key}" to localStorage.`);
+        throw new PersistenceError("local-write-failed", `Could not save "${key}" to browser storage.`);
       }
     },
   };
@@ -21,7 +21,7 @@ function readRaw(storage: Pick<Storage, "getItem">, key: string): string | null 
   try {
     return storage.getItem(key);
   } catch {
-    throw new PersistenceError("local-read-failed", `Could not read "${key}" from localStorage.`);
+    throw new PersistenceError("local-read-failed", `Could not read "${key}" from browser storage.`);
   }
 }
 

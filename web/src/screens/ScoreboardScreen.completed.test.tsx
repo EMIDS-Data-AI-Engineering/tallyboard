@@ -16,6 +16,7 @@ async function openScoreboard(completedAt: string | null) {
     roster: ["Sofia", "Jane Doe"],
     scores: [],
     completedAt,
+    round: 1,
   });
   await renderAt(`/games/${SAMPLE_GAME_ID}`, [], { store: createInMemoryLocalStore(), sessionStore });
 }

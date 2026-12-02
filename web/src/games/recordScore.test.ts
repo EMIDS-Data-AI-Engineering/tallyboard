@@ -10,6 +10,7 @@ const baseSession = (scores: { player: string; round: number; points: number }[]
   roster: ["Sofia", "Jane Doe"],
   scores,
   completedAt,
+  round: 1,
 });
 
 async function record(session: ReturnType<typeof baseSession>, points: number, player = "Sofia", round = 1) {

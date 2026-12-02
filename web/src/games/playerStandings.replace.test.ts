@@ -16,6 +16,7 @@ describe("playerStandings after a score is replaced", () => {
         { player: "Sofia", round: 2, points: 5 },
       ],
       completedAt: null,
+      round: 2,
     };
 
     const updated = recordScore(session, { player: "Sofia", round: 2, points: -3 });

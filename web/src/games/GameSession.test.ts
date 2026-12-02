@@ -9,7 +9,7 @@ describe("createGameSession", () => {
 
     const session = createGameSession({ id: "game-42", name: "Friday Rummy", clock: () => moment });
 
-    expect(session).toEqual({ id: "game-42", name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z", roster: [], scores: [], completedAt: null });
+    expect(session).toEqual({ id: "game-42", name: "Friday Rummy", createdAt: "2026-01-05T09:07:00.000Z", roster: [], scores: [], completedAt: null, round: 1 });
   });
 });
 
@@ -36,7 +36,7 @@ describe("game session roster", () => {
     const { parseGameSession } = await import(/* @vite-ignore */ gameSessionModule);
     const record = { id: "g", name: "N", createdAt: "2026-01-05T09:07:00.000Z", roster: ["Sofia"] };
 
-    expect(parseGameSession(record)).toEqual({ ...record, scores: [], completedAt: null });
+    expect(parseGameSession(record)).toEqual({ ...record, scores: [], completedAt: null, round: 1 });
   });
 
   it("parseGameSession treats a legacy record without a roster as an empty roster", async () => {

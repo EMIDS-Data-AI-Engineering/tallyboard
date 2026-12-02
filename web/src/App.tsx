@@ -18,6 +18,8 @@ const gameSetup = {
   store: createLocalGameSessionStore(localStore),
   clock: () => new Date(),
   generateId: () => crypto.randomUUID(),
+  // Dismissed round prompts last for the browser session only.
+  promptDismissals: createLocalStorageStore(window.sessionStorage),
 };
 
 export default function App() {

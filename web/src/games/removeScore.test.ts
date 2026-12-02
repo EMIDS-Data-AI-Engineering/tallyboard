@@ -13,6 +13,7 @@ const sessionWith = (scores: { player: string; round: number; points: number }[]
   roster: ["Sofia", "Jane Doe"],
   scores,
   completedAt,
+  round: 1,
 });
 
 async function remove(session: ReturnType<typeof sessionWith>, player = "Sofia", round = 2) {
