@@ -15,14 +15,16 @@ import { PLAYER_QUERY_PARAM, scoreboardPath, scoreEntryPath } from "../routes/ro
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import { loadGameSession } from "./loadGameSession";
 import PlayerScoreGrid from "./PlayerScoreGrid";
+import RoundBanner from "./RoundBanner";
 import ScoreEntryForm from "./ScoreEntryForm";
 
 function PlayerChoice({ session, message }: { session: GameSession; message: string }) {
   return (
-    <>
+    <Stack gap="cards">
+      <RoundBanner round={currentRound(session)} />
       <Notice message={message} />
       <PlayerScoreGrid standings={playerStandings(session)} entryHref={(player) => scoreEntryPath(session.id, player)} />
-    </>
+    </Stack>
   );
 }
 
@@ -54,8 +56,9 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
 
   return (
     <Stack gap="cards">
+      <RoundBanner round={round} />
       <Card title={player}>
-        <p className="text-text-muted">Round {round}</p>
+        <p className="text-text-muted">Enter this player's points below.</p>
       </Card>
       <Card>
         <ScoreEntryForm

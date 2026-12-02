@@ -12,7 +12,11 @@ export interface GameSession {
   scores: readonly ScoreEntry[];
   /** ISO time the game was ended; null while the game is active. */
   completedAt: string | null;
+  /** The round new scores are stored under; advanced only by the scorekeeper. */
+  round: number;
 }
+
+export const FIRST_ROUND = 1;
 
 interface NewGameSession {
   id: string;
@@ -28,7 +32,7 @@ export class InvalidGameSessionError extends Error {
 }
 
 export function createGameSession({ id, name, clock }: NewGameSession): GameSession {
-  return { id, name, createdAt: clock().toISOString(), roster: [], scores: [], completedAt: null };
+  return { id, name, createdAt: clock().toISOString(), roster: [], scores: [], completedAt: null, round: FIRST_ROUND };
 }
 
 export function withRoster(session: GameSession, roster: readonly string[]): GameSession {
@@ -73,18 +77,32 @@ function readCompletedAt(record: Record<string, unknown>): string | null {
   return completedAt;
 }
 
+function highestScoredRound(scores: readonly ScoreEntry[]): number {
+  return scores.reduce((highest, entry) => Math.max(highest, entry.round), FIRST_ROUND);
+}
+
+function readRound(record: Record<string, unknown>, scores: readonly ScoreEntry[]): number {
+  const round = record.round ?? highestScoredRound(scores);
+  if (typeof round !== "number" || !Number.isInteger(round) || round < FIRST_ROUND) {
+    throw new InvalidGameSessionError("round must be a positive whole number");
+  }
+  return round;
+}
+
 /** Reads a stored record; a record written before rosters, scores or completion existed gets empty defaults. */
 export function parseGameSession(stored: unknown): GameSession {
   if (typeof stored !== "object" || stored === null || Array.isArray(stored)) {
     throw new InvalidGameSessionError("expected an object");
   }
   const record = stored as Record<string, unknown>;
+  const scores = readScores(record);
   return {
     id: requireText(record, "id"),
     name: requireText(record, "name"),
     createdAt: requireText(record, "createdAt"),
     roster: readRoster(record),
-    scores: readScores(record),
+    scores,
     completedAt: readCompletedAt(record),
+    round: readRound(record, scores),
   };
 }

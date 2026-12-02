@@ -1,10 +1,13 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { LocalStore } from "../persistence/ports";
 import type { GameSessionStore } from "./GameSessionStore";
 
 export interface GameSetup {
   store: GameSessionStore;
   clock: () => Date;
   generateId: () => string;
+  /** Session-scoped store remembering which round prompts the scorekeeper dismissed. */
+  promptDismissals: LocalStore;
 }
 
 const GameSetupContext = createContext<GameSetup | null>(null);

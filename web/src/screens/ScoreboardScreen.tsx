@@ -7,6 +7,7 @@ import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
 import { isGameActive } from "../games/completeGame";
+import { hasGameStarted } from "../games/hasGameStarted";
 import { playerStandings } from "../games/playerStandings";
 import { useGameSetup } from "../games/GameSetupContext";
 import { canConfirmRoster, renameRosterPlayer } from "../gameSetup/sessionRoster";
@@ -18,6 +19,7 @@ import PlayerScoreGrid from "./PlayerScoreGrid";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import { loadGameSession } from "./loadGameSession";
 import RenamePlayerForm from "./RenamePlayerForm";
+import RoundProgress from "./RoundProgress";
 
 const ROSTER_HEADING_ID = "confirmed-players-heading";
 const STANDINGS_HEADING_ID = "live-standings-heading";
@@ -53,6 +55,7 @@ function RosterSection({ session, gameId, onSessionChange }: RosterSectionProps)
   const [focusName, setFocusName] = useState<string | null>(null);
   const { roster } = session;
   const playable = isGameActive(session);
+  const beginnable = playable && !hasGameStarted(session);
 
   function startEditing(name: string) {
     setFocusName(null);
@@ -94,7 +97,7 @@ function RosterSection({ session, gameId, onSessionChange }: RosterSectionProps)
           ) : null
         }
       />
-      {playable && (
+      {beginnable && (
         <Button className="mt-6" disabled={!canConfirmRoster(roster)} onClick={() => navigate(scoreEntryPath(gameId))}>
           Begin Game
         </Button>
@@ -106,9 +109,11 @@ function RosterSection({ session, gameId, onSessionChange }: RosterSectionProps)
 function ScoreboardContent({ initial, gameId }: { initial: GameSession; gameId: string }) {
   const [session, setSession] = useState(initial);
 
+  const { roster } = session;
   return (
     <Stack gap="cards">
       <RosterSection session={session} gameId={gameId} onSessionChange={setSession} />
+      {isGameActive(session) && roster.length > 0 && <RoundProgress session={session} onSessionChange={setSession} />}
       <StandingsSection session={session} />
       {isGameActive(session) && <EndGameAction session={session} />}
     </Stack>
