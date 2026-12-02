@@ -80,12 +80,12 @@ describe("CreateGameScreen with five saved games", () => {
     expect(warning().textContent).toContain("an unreadable saved game");
   });
 
-  it("focuses Proceed when the warning opens", async () => {
+  it("focuses Cancel when the warning opens", async () => {
     await renderScreen({ games: gamesNumbered(5) });
 
     submit();
 
-    expect(document.activeElement).toBe(warningButton("Proceed"));
+    expect(document.activeElement).toBe(warningButton("Cancel"));
   });
 
   it("removes the oldest game and stores the new session when the user proceeds", async () => {

@@ -35,9 +35,9 @@ describe("OldestGameOverwritePanel", () => {
     expect([onProceed.mock.calls.length, onCancel.mock.calls.length]).toEqual([1, 1]);
   });
 
-  it("focuses Proceed when it appears", async () => {
+  it("focuses Cancel when it appears", async () => {
     await renderPanel();
 
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Proceed" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
   });
 });
