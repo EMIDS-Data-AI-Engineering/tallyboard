@@ -17,7 +17,7 @@ const THIRD_ROUND = 3;
 const resetButton = () => screen.getByRole("button", { name: "Reset scores" });
 const confirmReset = () => fireEvent.click(screen.getByRole("button", { name: "Yes, reset scores" }));
 const totalLink = (player: string, total: number) =>
-  screen.queryByRole("link", { name: `Enter score for ${player}, total ${total}` });
+  screen.queryByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}(, leader)?$`) });
 
 async function resetFromScoreboard(options: Parameters<typeof openGameAt>[1] = {}) {
   const view = await openGameAt(scoreboardUrl, { scores: JANE_LEADS, round: THIRD_ROUND, ...options });
