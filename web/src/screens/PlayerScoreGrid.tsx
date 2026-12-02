@@ -11,6 +11,8 @@ interface PlayerScoreGridProps {
   standings: readonly PlayerStanding[];
   /** When given, each card becomes a link to this address (tap to enter a score). */
   entryHref?: (player: string) => string;
+  /** When given, rendered below each card's link, for extra per-player content. */
+  renderDetail?: (player: string) => ReactNode;
 }
 
 function StandingContent({ player, total }: PlayerStanding) {
@@ -37,12 +39,13 @@ function EntryLink({ standing, href }: { standing: PlayerStanding; href: string 
   );
 }
 
-export default function PlayerScoreGrid({ standings, entryHref }: PlayerScoreGridProps) {
+export default function PlayerScoreGrid({ standings, entryHref, renderDetail }: PlayerScoreGridProps) {
   return (
     <Grid columns={WIDE_SCREEN_COLUMNS}>
       {standings.map((standing) => (
         <Card key={standing.player}>
           {entryHref ? <EntryLink standing={standing} href={entryHref(standing.player)} /> : <StandingContent {...standing} />}
+          {renderDetail && <> {renderDetail(standing.player)}</>}
         </Card>
       ))}
     </Grid>

@@ -8,6 +8,7 @@ import { useGameSetup } from "../games/GameSetupContext";
 import { isGameActive } from "../games/completeGame";
 import { playerStandings } from "../games/playerStandings";
 import { existingScore } from "../games/existingScore";
+import type { ScoreChange } from "../games/ScoreChange";
 import { recordScore } from "../games/recordScore";
 import { removeScore } from "../games/removeScore";
 import PageHeader from "../layout/PageHeader";
@@ -15,6 +16,8 @@ import { PLAYER_QUERY_PARAM, scoreboardPath, scoreEntryPath } from "../routes/ro
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import { loadGameSession } from "./loadGameSession";
 import PlayerScoreGrid from "./PlayerScoreGrid";
+import EditRoundBanner from "./EditRoundBanner";
+import { requestedRound } from "./requestedRound";
 import RoundBanner from "./RoundBanner";
 import ScoreEntryForm from "./ScoreEntryForm";
 
@@ -28,23 +31,36 @@ function PlayerChoice({ session, message }: { session: GameSession; message: str
   );
 }
 
-function ScoreEntryCard({ session, player }: { session: GameSession; player: string }) {
-  const { store } = useGameSetup();
+interface ScoreEntryCardProps {
+  session: GameSession;
+  player: string;
+  round: number;
+}
+
+function RoundHeading({ session, player, round }: ScoreEntryCardProps) {
+  return round === currentRound(session) ? <RoundBanner round={round} /> : <EditRoundBanner player={player} round={round} />;
+}
+
+function ScoreEntryCard({ session, player, round }: ScoreEntryCardProps) {
+  const { store, clock } = useGameSetup();
   const navigate = useNavigate();
-  const round = currentRound(session);
   const existing = existingScore(session, player, round);
 
-  function saveAndReturn(updated: () => GameSession): boolean {
+  function saveAndReturn(updated: () => GameSession, change?: ScoreChange): boolean {
     try {
       store.save(updated());
     } catch {
       return false;
     }
-    navigate(scoreboardPath(session.id));
+    navigate(scoreboardPath(session.id), { state: change });
     return true;
   }
 
-  const save = (points: number) => saveAndReturn(() => recordScore(session, { player, round, points }));
+  function save(points: number): boolean {
+    const change: ScoreChange = { player, round, previous: existing, recorded: points, confirmedAt: clock().toISOString() };
+    return saveAndReturn(() => recordScore(session, { player, round, points }), change);
+  }
+
   const remove = () => saveAndReturn(() => removeScore(session, { player, round }));
 
   function totalOf(updated: GameSession, fallback: number): number {
@@ -56,7 +72,7 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
 
   return (
     <Stack gap="cards">
-      <RoundBanner round={round} />
+      <RoundHeading session={session} player={player} round={round} />
       <Card title={player}>
         <p className="text-text-muted">Enter this player's points below.</p>
       </Card>
@@ -84,7 +100,7 @@ function ScoreEntryBody({ session }: { session: GameSession }) {
     const message = player === null ? "Choose a player to enter a score for." : "That player is not in this game. Choose a player.";
     return <PlayerChoice session={session} message={message} />;
   }
-  return <ScoreEntryCard session={session} player={player} />;
+  return <ScoreEntryCard session={session} player={player} round={requestedRound(params, session)} />;
 }
 
 export default function ScoreEntryScreen() {
