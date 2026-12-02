@@ -5,10 +5,11 @@ import { isGameActive } from "../games/completeGame";
 import type { GameSession } from "../games/GameSession";
 import { isRoundFullyScored } from "../games/isRoundFullyScored";
 import { scoreboardPath } from "../routes/routePaths";
+import { FOCUS_ROUND_HEADING_STATE } from "./roundHeadingFocus";
 import { Notice } from "./GameNotices";
 import { useAdvanceRound } from "./useAdvanceRound";
 
-const PAST_ROUND_MESSAGE = "This is a past round and has already been confirmed.";
+const PAST_ROUND_MESSAGE = "This is a past round. Only the current round can be confirmed.";
 const UNSCORED_MESSAGE = "Every player needs a score for this round before it can be confirmed.";
 const ADVANCE_FAILED_MESSAGE = "The round could not be advanced. Check that browser storage is available and try again.";
 
@@ -25,7 +26,7 @@ function whyNotConfirmable(session: GameSession, round: number): string | null {
 /** The only writer on the summary: confirming saves the next round, then opens the Scoreboard. */
 export default function ConfirmRoundAction({ session, round }: ConfirmRoundActionProps) {
   const navigate = useNavigate();
-  const { advance, failed } = useAdvanceRound(session, () => navigate(scoreboardPath(session.id)));
+  const { advance, failed } = useAdvanceRound(session, () => navigate(scoreboardPath(session.id), { state: FOCUS_ROUND_HEADING_STATE }));
   if (!isGameActive(session)) return null;
   const reason = whyNotConfirmable(session, round);
   if (reason !== null) return <Notice message={reason} />;

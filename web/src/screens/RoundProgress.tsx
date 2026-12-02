@@ -8,6 +8,8 @@ import { unscoredPlayers } from "../games/unscoredPlayers";
 import type { GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { roundSummaryPath } from "../routes/routePaths";
+import { useLocation } from "react-router-dom";
+import { asksForRoundHeadingFocus } from "./roundHeadingFocus";
 import { dismissPrompt, isPromptDismissed } from "./roundPromptDismissal";
 import { useAdvanceRound } from "./useAdvanceRound";
 
@@ -67,6 +69,7 @@ export default function RoundProgress({
   onSessionChange,
 }: RoundProgressProps) {
   const { promptDismissals } = useGameSetup();
+  const { state: navigationState } = useLocation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
   const nextRoundRef = useRef<HTMLButtonElement>(null);
@@ -84,7 +87,9 @@ export default function RoundProgress({
 
   // Only on opening the Scoreboard: bring an unanswered prompt into view and have it announced.
   useEffect(() => {
-    promptRef.current?.focus();
+    if (asksForRoundHeadingFocus(navigationState)) headingRef.current?.focus();
+    else promptRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function dismiss() {
