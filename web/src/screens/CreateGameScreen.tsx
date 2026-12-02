@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Input, Stack } from "../components";
 import PageHeader from "../layout/PageHeader";
@@ -27,6 +27,8 @@ export default function CreateGameScreen() {
 
   const retention = useSavedGameRetention();
   const overwrite = useOldestGameOverwrite();
+  const continueButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => continueButton.current?.focus(), [savedWithLeftover]);
 
   function save(session: GameSession, oldest: SavedGameRow | null) {
     let removalError: unknown;
@@ -34,6 +36,7 @@ export default function CreateGameScreen() {
       ({ removalError } = saveNewGame({ session, overwrite: oldest, store, retention }));
     } catch {
       setProblem(SAVE_FAILED_MESSAGE);
+      overwrite.createButton.current?.focus();
       return;
     }
     if (removalError === null) navigate(addPlayersPath(session.id));
@@ -99,12 +102,12 @@ export default function CreateGameScreen() {
           <OldestGameOverwritePanel game={overwrite.pending.oldest} onProceed={proceedWithOverwrite} onCancel={overwrite.cancel} />
         )}
         {savedWithLeftover && (
-          <Button type="button" onClick={() => navigate(addPlayersPath(savedWithLeftover.id))}>
+          <Button ref={continueButton} type="button" onClick={() => navigate(addPlayersPath(savedWithLeftover.id))}>
             Continue to add players
           </Button>
         )}
         <div className="flex flex-wrap gap-3">
-          <Button ref={overwrite.createButton} type="submit">Create &amp; add players</Button>
+          {!savedWithLeftover && <Button ref={overwrite.createButton} type="submit">Create &amp; add players</Button>}
           <Button type="button" variant="secondary" onClick={() => navigate(ROUTE_PATHS.home)}>
             Cancel
           </Button>
