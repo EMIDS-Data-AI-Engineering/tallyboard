@@ -8,6 +8,7 @@ import PageHeader from "../layout/PageHeader";
 import { withRoster, type GameSession } from "../games/GameSession";
 import { isGameActive } from "../games/completeGame";
 import { hasGameStarted } from "../games/hasGameStarted";
+import { leadingPlayers } from "../games/leadingPlayers";
 import { playerStandings } from "../games/playerStandings";
 import { useGameSetup } from "../games/GameSetupContext";
 import {
@@ -48,6 +49,7 @@ function StandingsSection({ session }: { session: GameSession }) {
       {!isGameActive(session) && <Notice message={GAME_ENDED_MESSAGE} />}
       <PlayerScoreGrid
         standings={playerStandings(session)}
+        leaders={leadingPlayers(session)}
         entryHref={entryHref}
         renderDetail={(player) => <RoundScoresTable session={session} player={player} />}
       />

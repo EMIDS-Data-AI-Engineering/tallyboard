@@ -13,7 +13,7 @@ import {
 afterEach(cleanup);
 
 const totalLink = (player: string, total: number) =>
-  screen.queryByRole("link", { name: `Enter score for ${player}, total ${total}` });
+  screen.queryByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}(, leader)?$`) });
 
 async function enterScoreFromScoreboard(player: string, value: string) {
   fireEvent.click(screen.getByRole("link", { name: new RegExp(`Enter score for ${player}`) }));

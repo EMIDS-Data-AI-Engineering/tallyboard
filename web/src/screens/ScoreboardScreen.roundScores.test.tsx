@@ -24,7 +24,7 @@ const TWO_ROUNDS_FOR_SOFIA: SeedScore[] = [
 ];
 const SECOND_ROUND = 2;
 const roundScoresOf = (player: string) => screen.getByRole("region", { name: `${player}'s round scores` });
-const totalLink = (player: string, total: number) => screen.queryByRole("link", { name: `Enter score for ${player}, total ${total}` });
+const totalLink = (player: string, total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}(, leader)?$`) });
 
 describe("Scoreboard round scores", () => {
   it("AC3 after the undo window closes, selecting a player's Round 1 cell opens Score Entry for Round 1 prefilled with that score", async () => {
@@ -45,7 +45,7 @@ describe("Scoreboard round scores", () => {
     const { router } = await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FOR_SOFIA, round: SECOND_ROUND });
     expect(roundCell("Sofia", 1)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("link", { name: "Enter score for Sofia, total 8" }));
+    fireEvent.click(screen.getByRole("link", { name: /^Enter score for Sofia, total 8(, leader)?$/ }));
 
     expect(router.state.location.search).toBe("?player=Sofia");
   });

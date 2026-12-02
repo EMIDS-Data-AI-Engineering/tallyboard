@@ -20,7 +20,7 @@ const SOFIA_TEN_JANE_FOUR: SeedScore[] = [
 const ONLY_JANE_SCORED: SeedScore[] = [{ player: "Jane Doe", round: 1, points: 4 }];
 
 const savedNotice = () => screen.getByText(/Saved Sofia's Round 1 score/).closest("[role=status]") as HTMLElement;
-const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: `Enter score for Sofia, total ${total}` });
+const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for Sofia, total ${total}(, leader)?$`) });
 
 async function overwriteSofiaWith(points: number) {
   const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });

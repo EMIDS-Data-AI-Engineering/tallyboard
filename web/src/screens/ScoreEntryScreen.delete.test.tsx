@@ -73,7 +73,7 @@ describe("Score Entry delete", () => {
     const sofiaScores = sessionStore.find("game-1")?.scores.filter((entry) => entry.player === "Sofia");
     expect(sofiaScores).toEqual([{ player: "Sofia", round: 1, points: 10 }]);
     expect(router.state.location.pathname).toBe("/games/game-1");
-    expect(screen.getByRole("link", { name: "Enter score for Sofia, total 10" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Enter score for Sofia, total 10(, leader)?$/ })).toBeTruthy();
   });
 
   it("AC4 a failed delete shows an alert and stays on Score Entry", async () => {
