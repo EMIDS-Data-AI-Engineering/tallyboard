@@ -144,4 +144,4 @@ Headless Chromium (driven over CDP) against `vite preview` of a production build
 
 Risks: the summary is optional (Next Round on the Scoreboard still advances without it); edits made from the summary return without the undo notice; "updated cumulative total" is the total through the viewed round. Out of scope: the mockup's Round stats card and Score breakdown bars.
 
-Live-browser layout check (overflow and Confirm position at 375x812 and 375x500) was not run in this session; it is covered only by the automated tests.
+Live-browser layout check (1440, 768, 375x812 and 375x500; overflow and Confirm position) was **not run**: this sandbox has no headless browser installed and no `node_modules`, so no layout was measured. It must be driven in a real browser before release; until then only the automated tests cover it. The table's border (`--color-border`) and focus ring are checked by computed contrast in `web/tests/roundSummaryContrast.test.ts`.

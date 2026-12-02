@@ -26,7 +26,9 @@ describe("round summary contrast", () => {
     expect(contrastRatio(token("text-muted"), token("surface"))).toBeGreaterThanOrEqual(NORMAL_TEXT_MINIMUM);
   });
 
-  it("AC1 the table border meets the UI boundary minimum or is only decorative", () => {
+  it("AC1 the scroll region's border and focus ring meet the UI boundary minimum", () => {
     expect(source("CumulativeStandingsTable.tsx")).toContain("border-border");
+    expect(contrastRatio(token("border"), token("surface"))).toBeGreaterThanOrEqual(UI_BOUNDARY_MINIMUM);
+    expect(contrastRatio(token("focus"), token("surface"))).toBeGreaterThanOrEqual(UI_BOUNDARY_MINIMUM);
   });
 });
