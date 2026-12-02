@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
 import { sessionWith } from "../../tests/support/scoreEntryScreen";
@@ -14,9 +14,12 @@ describe("SavedGamesScreen", () => {
     const { container } = await openWithAutoSave("/games", { seed: [active, ended] });
 
     expect(screen.getByRole("heading", { level: 1, name: "Saved Games" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Friday Rummy/ }).getAttribute("href")).toBe("/games/game-a");
+    fireEvent.click(screen.getByRole("button", { name: /Friday Rummy/ }));
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a");
     expect(screen.getByText(/Active \(Round 2\)/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Old Final/ }).getAttribute("href")).toBe("/games/game-b");
+    fireEvent.click(screen.getByRole("button", { name: /Old Final/ }));
+    expect(screen.getAllByRole("link", { name: "Resume" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-b");
     expect(screen.getByText(/Ended/)).toBeTruthy();
     const { axe } = await import("jest-axe");
     expect((await axe(container)).violations).toEqual([]);
@@ -26,6 +29,6 @@ describe("SavedGamesScreen", () => {
     await openWithAutoSave("/games", { seed: [active], raw: { "tallyboard.game:game-c": "{broken" } });
 
     expect(screen.getByText(/could not be read/i)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Friday Rummy/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Friday Rummy/ })).toBeTruthy();
   });
 });
