@@ -36,7 +36,7 @@ function StatusMessage({ status, onRetry }: { status: SaveStatus; onRetry: () =>
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
       <p>{saveSyncFailedMessage(status.reason)}</p>
-      <p className="text-sm text-text-muted">{autoSavedMessage(status.savedAt)}</p>
+      {status.savedAt && <p className="text-sm text-text-muted">{autoSavedMessage(status.savedAt)}</p>}
       {status.reason === "unreachable" && (
         <Button variant="secondary" onClick={onRetry}>
           Retry

@@ -6,6 +6,7 @@ type Listener = () => void;
 export interface SaveStatusBoard {
   record(gameId: string, status: SaveStatus): void;
   get(gameId: string): SaveStatus | undefined;
+  clear(gameId: string): void;
   subscribe(listener: Listener): () => void;
 }
 
@@ -18,6 +19,10 @@ export function createSaveStatusBoard(): SaveStatusBoard {
       listeners.forEach((listener) => listener());
     },
     get: (gameId) => statuses.get(gameId),
+    clear(gameId) {
+      statuses.delete(gameId);
+      listeners.forEach((listener) => listener());
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);

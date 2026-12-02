@@ -12,14 +12,16 @@ export interface SyncOutcomeRecorder {
 
 /** Turns the result of a backend sync into the status the host sees for that game. */
 export function createSyncOutcomeRecorder(board: SaveStatusBoard, clock: () => Date): SyncOutcomeRecorder {
-  const savedAtOf = (gameId: string): Date => {
+  const savedAtOf = (gameId: string): Date | undefined => {
     const status = board.get(gameId);
     if (status?.kind === "saved") return status.at;
-    return status?.kind === "sync-failed" ? status.savedAt : clock();
+    return status?.kind === "sync-failed" ? status.savedAt : undefined;
   };
   const succeeded = (gameId: string) => {
     const status: SaveStatus | undefined = board.get(gameId);
-    if (status?.kind === "sync-failed") board.record(gameId, { kind: "saved", at: status.savedAt });
+    if (status?.kind !== "sync-failed") return;
+    if (status.savedAt) board.record(gameId, { kind: "saved", at: status.savedAt });
+    else board.clear(gameId);
   };
   const failed = (gameId: string, error: unknown) => {
     if (board.get(gameId)?.kind === "local-failed") return;
