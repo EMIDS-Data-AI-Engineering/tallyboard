@@ -16,7 +16,7 @@ import {
 } from "../gameSetup/sessionRoster";
 import { usePlayerRegistry } from "../playerRegistry/PlayerRegistryContext";
 import { scoreEntryPath } from "../routes/routePaths";
-import EndGameAction from "./EndGameAction";
+import ScoreboardActions from "./ScoreboardActions";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import RoundScoresTable from "./RoundScoresTable";
@@ -156,6 +156,11 @@ function ScoreboardContent({
     setSession(changed);
   }
 
+  function resetSession(reset: GameSession) {
+    closeNotice();
+    setSession(reset);
+  }
+
   const roundProgress = isGameActive(session) && session.roster.length > 0 && (
     <RoundProgress
       key="round-progress"
@@ -189,7 +194,7 @@ function ScoreboardContent({
       {!roundFirst && roundProgress}
       {!roundFirst && undoNotice}
       <StandingsSection session={session} />
-      {isGameActive(session) && <EndGameAction session={session} />}
+      <ScoreboardActions session={session} onReset={resetSession} />
     </Stack>
   );
 }

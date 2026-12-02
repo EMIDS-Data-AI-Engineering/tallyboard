@@ -13,7 +13,7 @@ import { asksForRoundHeadingFocus } from "./roundHeadingFocus";
 import { dismissPrompt, isPromptDismissed } from "./roundPromptDismissal";
 import { useAdvanceRound } from "./useAdvanceRound";
 
-const ROUND_HEADING_ID = "round-progress-heading";
+export const ROUND_HEADING_ID = "round-progress-heading";
 
 function playersLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;

@@ -9,10 +9,19 @@ import ConfirmationPanel from "./ConfirmationPanel";
 
 const CONFIRMATION_TITLE_ID = "end-game-title";
 
-export default function EndGameAction({ session }: { session: GameSession }) {
+interface EndGameActionProps {
+  session: GameSession;
+  /** Lets a parent keep one confirmation open at a time; the action keeps its own state when left out. */
+  confirming?: boolean;
+  onConfirmingChange?: (confirming: boolean) => void;
+}
+
+export default function EndGameAction({ session, confirming: controlled, onConfirmingChange }: EndGameActionProps) {
   const { store, clock } = useGameSetup();
   const navigate = useNavigate();
-  const [confirming, setConfirming] = useState(false);
+  const [ownConfirming, setOwnConfirming] = useState(false);
+  const confirming = controlled ?? ownConfirming;
+  const setConfirming = onConfirmingChange ?? setOwnConfirming;
   const [failed, setFailed] = useState(false);
   const endGameButton = useRef<HTMLButtonElement>(null);
 
