@@ -9,6 +9,7 @@ const SESSION = { id: "game-42", name: "Friday Rummy", createdAt: "2026-01-05T09
 function unwritableLocalStore(): LocalStore {
   return {
     read: () => null,
+    keys: () => [],
     write: () => {
       throw new PersistenceError("local-write-failed", "storage is full");
     },
@@ -82,6 +83,7 @@ describe("local game session store find", () => {
       read: () => {
         throw new PersistenceError("local-read-failed", "storage is unreadable");
       },
+      keys: () => [],
       write: () => undefined,
     };
 

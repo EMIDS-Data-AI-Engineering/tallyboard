@@ -12,6 +12,7 @@ function memoryLocal() {
   return {
     read: (key: string) => data.get(key) ?? null,
     write: (key: string, value: unknown) => void data.set(key, value),
+    keys: (prefix: string) => [...data.keys()].filter((key) => key.startsWith(prefix)),
   };
 }
 
@@ -29,7 +30,7 @@ describe("persistenceService offline and key handling", () => {
   });
 
   it("load resolves a failed write-back of the restored value as a typed error", async () => {
-    const local = { read: () => null, write: () => { throw new PersistenceError("local-write-failed", "full", false); } };
+    const local = { read: () => null, keys: () => [], write: () => { throw new PersistenceError("local-write-failed", "full", false); } };
     const remote = { put: async () => ({}), get: async () => 1 } as never;
     const service = createPersistenceService({ local, remote });
     await expect(service.load("k")).resolves.toMatchObject({ ok: false, error: { kind: "local-write-failed" } });

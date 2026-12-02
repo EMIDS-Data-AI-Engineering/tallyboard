@@ -1,0 +1,43 @@
+import { PersistenceError } from "./persistenceError";
+import type { SyncOutcome } from "./persistenceService";
+import { gameIdOfKey } from "../games/GameSessionStore";
+import type { SaveStatus, SyncFailureReason } from "../games/saveStatus";
+import type { SaveStatusBoard } from "../games/saveStatusBoard";
+
+export interface SyncOutcomeRecorder {
+  succeeded(gameId: string): void;
+  failed(gameId: string, error: unknown): void;
+  outcomes(outcomes: readonly SyncOutcome[]): void;
+}
+
+/** Turns the result of a backend sync into the status the host sees for that game. */
+export function createSyncOutcomeRecorder(board: SaveStatusBoard, clock: () => Date): SyncOutcomeRecorder {
+  const savedAtOf = (gameId: string): Date => {
+    const status = board.get(gameId);
+    if (status?.kind === "saved") return status.at;
+    return status?.kind === "sync-failed" ? status.savedAt : clock();
+  };
+  const succeeded = (gameId: string) => {
+    const status: SaveStatus | undefined = board.get(gameId);
+    if (status?.kind === "sync-failed") board.record(gameId, { kind: "saved", at: status.savedAt });
+  };
+  const failed = (gameId: string, error: unknown) => {
+    board.record(gameId, { kind: "sync-failed", savedAt: savedAtOf(gameId), reason: failureReasonOf(error) });
+  };
+  return {
+    succeeded,
+    failed,
+    outcomes(outcomes) {
+      outcomes.forEach((outcome) => {
+        const gameId = gameIdOfKey(outcome.key);
+        if (gameId === null) return;
+        if (outcome.ok) succeeded(gameId);
+        else failed(gameId, outcome.error);
+      });
+    },
+  };
+}
+
+function failureReasonOf(error: unknown): SyncFailureReason {
+  return error instanceof PersistenceError && error.kind === "sync-unconfigured" ? "unconfigured" : "unreachable";
+}

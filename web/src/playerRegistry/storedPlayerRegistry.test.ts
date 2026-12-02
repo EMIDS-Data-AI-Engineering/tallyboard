@@ -103,6 +103,7 @@ describe("stored player registry", () => {
       read() {
         throw new PersistenceError("local-read-failed", "unreadable");
       },
+      keys: () => [],
       write() {},
     };
     const registry = await registryOver(unreadable);
@@ -113,6 +114,7 @@ describe("stored player registry", () => {
   it("surfaces a write failure instead of pretending the player was saved", async () => {
     const readOnly: LocalStore = {
       read: () => null,
+      keys: () => [],
       write() {
         throw new PersistenceError("local-write-failed", "full");
       },

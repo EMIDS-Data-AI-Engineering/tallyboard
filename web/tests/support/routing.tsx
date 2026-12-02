@@ -13,6 +13,7 @@ const catalogModule = "../../src/savedGames/SavedGameCatalog";
 const registryContextModule = "../../src/playerRegistry/PlayerRegistryContext";
 const storedRegistryModule = "../../src/playerRegistry/storedPlayerRegistry";
 
+type MemoryRouter = ReturnType<typeof import("react-router-dom").createMemoryRouter>;
 const gameSetupContextModule = "../../src/games/GameSetupContext";
 const gameSessionStoreModule = "../../src/games/GameSessionStore";
 
@@ -93,7 +94,7 @@ export async function renderAt(
   const { appRoutes } = await import(/* @vite-ignore */ routeTableModule);
   const { SavedGameCatalogProvider } = await import(/* @vite-ignore */ catalogContextModule);
   const { inMemorySavedGameCatalog } = await import(/* @vite-ignore */ catalogModule);
-  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  const router: MemoryRouter = createMemoryRouter(appRoutes, { initialEntries: [path] });
   const catalog = catalogOverride ?? inMemorySavedGameCatalog(savedGames);
   const routed = createElement(SavedGameCatalogProvider, { catalog }, createElement(RouterProvider, { router }));
   const view = render(await withGameSetup(await withPlayerRegistry(store, routed), sessionStore, promptDismissals, clock, definedOnly({ saveStatus, backup })));

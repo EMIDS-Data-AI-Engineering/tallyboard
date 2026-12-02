@@ -24,9 +24,17 @@ Routes are defined in `web/src/routes/routePaths.ts` (URL paths) and `web/src/ro
 
 - The database URL is read from the `DATABASE_URL` environment variable (an `postgresql+asyncpg://` URL); it is never written to files.
 - `CORS_ORIGINS` — comma-separated browser origins allowed to call the API (for example `http://localhost:5173`); required when serving, no wildcard.
-- `VITE_SYNC_API_URL` — the API base URL, read by the `browserPersistence` factory (`web/src/persistence/browserPersistence.ts`). It is not wired into the app yet; the auto-save story (TAL-19) will do that, so setting it today changes nothing in the running app.
+- `VITE_SYNC_API_URL` — the API base URL, read by `browserPersistence` (`web/src/persistence/browserPersistence.ts`). Put it in `web/.env.local` (never committed), for example `VITE_SYNC_API_URL=http://localhost:8000`. Without it every backup sync fails loudly with "backup sync is not configured" on the Scoreboard; the game itself is still saved locally.
 - `cd api && .venv/bin/alembic upgrade head` — apply migrations (schema `sync`, table `sync.records`).
 - `cd api && .venv/bin/uvicorn --factory tallyboard_api.main:create_app` — serve the API.
+
+## Auto-save and sync
+
+Every save of a game (create, roster, rename, score, delete, undo, advance round, End Game) goes through `createAutoSavingGameSessionStore` (`web/src/persistence`). The full game, with every round score, is written to localStorage (`tallyboard.game:<id>`) synchronously, before the screen updates; localStorage is authoritative. The game is then PUT to `/v1/records/<key>` in the background. The Scoreboard shows `Saved HH:mm` for the last local save. A failed local write shows "This change was not saved" and the existing screen alert; a failed backend sync shows "Saved on this device, but the backup copy could not be updated" with a Retry button (or "backup sync is not configured").
+
+Keys the backend has not acknowledged are listed under `tallyboard.sync.pending` in localStorage. They are retried at app start, when the browser goes online, on the next save and on Retry, and always send the current local copy. If a game's local copy is missing or unreadable, the Scoreboard restores it by id from the backend copy (a notice says so); with no usable backup the local data is left unchanged and a warning shows. A valid local copy never triggers a backend read. `/games` lists every game found in localStorage. Games are not listed from the backend, so clearing the browser profile can only be recovered by opening a game by id.
+
+To run the API for sync: set `DATABASE_URL`, set `CORS_ORIGINS` to include `http://localhost:5173`, run `alembic upgrade head`, then `uvicorn --factory tallyboard_api.main:create_app` (see Backend).
 
 ## Component library
 
@@ -48,7 +56,7 @@ Run `npm run dev` in `web/` and open `/gallery.html` (dev server only). Check at
 
 ## Create New Game screen
 
-`web/src/screens/CreateGameScreen.tsx` is the route at `/games/new`. The session-name input is focused on load. A blank or whitespace-only name becomes `Game YYYY-MM-DD HH:mm` (local time); names are trimmed and limited to 60 characters, and a longer name shows an alert and stores nothing. On success the session `{id, name, createdAt}` is saved under `tallyboard.game:<id>` through the `LocalStore` port (`web/src/games`) and the host lands on `/games/<id>/players`. A failed save shows an alert and stays on the screen. Storage is local-only until TAL-19 adds backend sync. The design's rounds, templates, suggestions and recent-sessions panels are not built because no criterion needs them.
+`web/src/screens/CreateGameScreen.tsx` is the route at `/games/new`. The session-name input is focused on load. A blank or whitespace-only name becomes `Game YYYY-MM-DD HH:mm` (local time); names are trimmed and limited to 60 characters, and a longer name shows an alert and stores nothing. On success the session `{id, name, createdAt}` is saved under `tallyboard.game:<id>` through the `LocalStore` port (`web/src/games`) and the host lands on `/games/<id>/players`. A failed save shows an alert and stays on the screen. Saving goes through the auto-saving store described under Auto-save and sync. The design's rounds, templates, suggestions and recent-sessions panels are not built because no criterion needs them.
 
 **Viewport checks.** Not yet verified in a browser: the layout is a single column with no centring according to the markup only. Error text uses the `danger` token (#b91c1c on white, 6.47:1, above the 4.5:1 minimum). Live-browser checks at 1440, 768, 375 and 375x500 are still to be done by a person.
 
@@ -57,7 +65,7 @@ Run `npm run dev` in `web/` and open `/gallery.html` (dev server only). Check at
 `/players` lists every player name ever entered. Names are stored in the browser's localStorage under
 `tallyboard.player-registry.v1` and survive a browser restart. Names are trimmed, internal whitespace is
 collapsed and the text is NFC-normalised; a name differing only in letter case from a stored one reuses the
-stored spelling (`sofia` reuses `Sofia`). The registry is local-only until TAL-19 adds backend sync.
+stored spelling (`sofia` reuses `Sofia`). The registry is local-only: only games are synced to the backend.
 
 **Live layout check (person-run, 1 Dec 2026, headless Microsoft Edge, 25 players).** At 1440x900, 768x1024, 375x812 and 375x500 the registered-players list scrolls, Player 25 is reachable after scrolling, there is no horizontal overflow and no control is clipped.
 

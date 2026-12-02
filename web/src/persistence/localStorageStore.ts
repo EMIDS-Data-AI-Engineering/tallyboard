@@ -1,7 +1,9 @@
 import { PersistenceError } from "./persistenceError";
 import type { LocalStore } from "./ports";
 
-export function createLocalStorageStore(storage: Pick<Storage, "getItem" | "setItem">): LocalStore {
+type StorageLike = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "key" | "length">>;
+
+export function createLocalStorageStore(storage: StorageLike): LocalStore {
   return {
     read(key) {
       const raw = readRaw(storage, key);
@@ -13,6 +15,9 @@ export function createLocalStorageStore(storage: Pick<Storage, "getItem" | "setI
       } catch {
         throw new PersistenceError("local-write-failed", `Could not save "${key}" to browser storage.`);
       }
+    },
+    keys(prefix) {
+      return storedKeys(storage).filter((key) => key.startsWith(prefix));
     },
   };
 }
@@ -31,4 +36,13 @@ function parseStored(key: string, raw: string): unknown {
   } catch {
     throw new PersistenceError("local-read-failed", `The stored value for "${key}" is not valid JSON.`);
   }
+}
+
+function storedKeys(storage: StorageLike): string[] {
+  const { length } = storage;
+  if (typeof storage.key !== "function" || typeof length !== "number") {
+    throw new PersistenceError("local-read-failed", "Browser storage cannot list its keys.");
+  }
+  const names = Array.from({ length }, (_unused, index) => storage.key?.(index) ?? null);
+  return names.filter((name): name is string => name !== null);
 }

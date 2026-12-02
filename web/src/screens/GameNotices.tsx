@@ -1,15 +1,36 @@
-import type { GameSessionLoad } from "./loadGameSession";
+import type { SyncFailureReason } from "../games/saveStatus";
+import type { ReadableSavedGame } from "../savedGames/SavedGameCatalog";
+import { savedTimeLabel } from "./savedTimeLabel";
+import type { RestoredGameLoad } from "./useRestoredGameSession";
 
 export const GAME_ENDED_MESSAGE = "This game has ended.";
 export const GAME_NOT_FOUND_MESSAGE = "Game not found.";
 export const GAME_UNREADABLE_MESSAGE = "The game could not be loaded. Check that browser storage is available and try again.";
+
+export const NOT_SAVED_MESSAGE = "This change was not saved. Check that browser storage is available and has space, then try again.";
+export const SYNC_FAILED_MESSAGE = "Saved on this device, but the backup copy could not be updated.";
+export const SYNC_UNCONFIGURED_MESSAGE = "Saved on this device, but backup sync is not configured.";
+export const RESTORED_FROM_BACKUP_MESSAGE = "Restored from the backup copy.";
+export const BACKUP_UNAVAILABLE_MESSAGE = "The game could not be loaded and no usable backup copy was found. The copy on this device was left unchanged.";
+export const SAVED_GAME_UNREADABLE_MESSAGE = "This saved game could not be read.";
+export const SAVED_GAMES_UNREADABLE_MESSAGE = "Saved games could not be listed. Check that browser storage is available and try again.";
+export const NO_SAVED_GAMES_MESSAGE = "No saved games yet.";
+
+export const autoSavedMessage = (savedAt: Date): string => `Saved ${savedTimeLabel(savedAt)}`;
+
+export const saveSyncFailedMessage = (reason: SyncFailureReason): string =>
+  reason === "unconfigured" ? SYNC_UNCONFIGURED_MESSAGE : SYNC_FAILED_MESSAGE;
+
+export const savedGameStateLabel = ({ active, round }: ReadableSavedGame): string => (active ? `Active (Round ${round})` : "Ended");
 
 export function Notice({ message }: { message: string }) {
   return <p className="mb-4 text-text-muted">{message}</p>;
 }
 
 /** Renders the explanation for a game that could not be loaded; nothing when it was found. */
-export function GameLoadProblem({ status }: { status: GameSessionLoad["status"] }) {
+export function GameLoadProblem({ status }: { status: RestoredGameLoad["status"] }) {
+  if (status === "restored") return <p role="status" className="mb-4 text-text-muted">{RESTORED_FROM_BACKUP_MESSAGE}</p>;
+  if (status === "restore-unavailable") return <p role="alert" className="text-danger">{BACKUP_UNAVAILABLE_MESSAGE}</p>;
   if (status === "missing") return <Notice message={GAME_NOT_FOUND_MESSAGE} />;
   if (status === "unreadable") return <p role="alert" className="text-danger">{GAME_UNREADABLE_MESSAGE}</p>;
   return null;

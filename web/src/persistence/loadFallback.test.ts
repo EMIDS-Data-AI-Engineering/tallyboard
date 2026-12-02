@@ -3,7 +3,7 @@ import { PersistenceError } from "./persistenceError";
 import { createPersistenceService } from "./persistenceService";
 import { createHttpRecordStore } from "./httpRecordStore";
 
-const noLocalValue = { read: () => null, write: () => undefined };
+const noLocalValue = { read: () => null, keys: () => [], write: () => undefined };
 
 function serviceWithFetch(fetch: () => Promise<Response>, baseUrl: string | null = "http://backend.example.com") {
   return createPersistenceService({ local: noLocalValue, remote: createHttpRecordStore({ fetch, baseUrl }) });
@@ -35,7 +35,7 @@ describe("load when the key is missing locally and the backend cannot answer", (
   });
 
   it("resolves the restored value with local-write-failed when it cannot be written back", async () => {
-    const failingWrite = { read: () => null, write: () => { throw new PersistenceError("local-write-failed", "full"); } };
+    const failingWrite = { read: () => null, keys: () => [], write: () => { throw new PersistenceError("local-write-failed", "full"); } };
     const remote = { put: async () => ({}), get: async () => 9 };
     const result = await createPersistenceService({ local: failingWrite, remote }).load("score");
     expect(result).toMatchObject({ ok: false, value: 9, error: { kind: "local-write-failed" } });
@@ -50,13 +50,13 @@ describe("load result shape", () => {
 
   it("resolves a stored value shaped like a failure as ok:true data", async () => {
     const lookalike = { ok: false, value: 1, error: "not a failure" };
-    const local = { read: () => lookalike, write: () => undefined };
+    const local = { read: () => lookalike, keys: () => [], write: () => undefined };
     const remote = { put: async () => ({}), get: async () => null };
     expect(await createPersistenceService({ local, remote }).load("k")).toEqual({ ok: true, value: lookalike });
   });
 
   it("resolves local-read-failed for unreadable local data and never rejects", async () => {
-    const unreadable = { read: () => { throw new PersistenceError("local-read-failed", "bad"); }, write: () => undefined };
+    const unreadable = { read: () => { throw new PersistenceError("local-read-failed", "bad"); }, keys: () => [], write: () => undefined };
     const remote = { put: async () => ({}), get: async () => 1 };
     const result = await createPersistenceService({ local: unreadable, remote }).load("k", 2);
     expect(result).toMatchObject({ ok: false, value: 2, error: { kind: "local-read-failed" } });
