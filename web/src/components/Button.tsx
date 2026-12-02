@@ -14,11 +14,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   danger: "bg-danger text-danger-contrast",
 };
 
+export const buttonClasses = (variant: ButtonVariant): string => joinClasses(BASE_CLASSES, VARIANT_CLASSES[variant]);
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({ variant = "primary", type = "button", className, ...rest }: ButtonProps) {
-  return <button type={type} className={joinClasses(BASE_CLASSES, VARIANT_CLASSES[variant], className)} {...rest} />;
+  return <button type={type} className={joinClasses(buttonClasses(variant), className)} {...rest} />;
 }
