@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { LocalStore } from "../persistence/ports";
-import { UNCONFIGURED_GAME_BACKUP, type GameBackup } from "./GameBackup";
+import { createUnconfiguredGameBackup, type GameBackup } from "./GameBackup";
 import type { GameSessionStore } from "./GameSessionStore";
 import { createSaveStatusBoard, type SaveStatusBoard } from "./saveStatusBoard";
 
@@ -24,7 +24,7 @@ interface GameSetupProviderProps extends Omit<GameSetup, "saveStatus" | "backup"
 
 export function GameSetupProvider({ children, saveStatus, backup, ...setup }: GameSetupProviderProps) {
   const [freshBoard] = useState(createSaveStatusBoard);
-  const value = { ...setup, saveStatus: saveStatus ?? freshBoard, backup: backup ?? UNCONFIGURED_GAME_BACKUP };
+  const value = { ...setup, saveStatus: saveStatus ?? freshBoard, backup: backup ?? createUnconfiguredGameBackup(saveStatus ?? freshBoard) };
   return <GameSetupContext.Provider value={value}>{children}</GameSetupContext.Provider>;
 }
 

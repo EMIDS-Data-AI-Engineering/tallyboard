@@ -1,4 +1,4 @@
-import { gameIdOfKey, gameKey, type GameSessionStore } from "../games/GameSessionStore";
+import { gameKey, type GameSessionStore } from "../games/GameSessionStore";
 import { parseGameSession, type GameSession } from "../games/GameSession";
 import type { SaveStatusBoard } from "../games/saveStatusBoard";
 import type { PersistenceService } from "./persistenceService";
