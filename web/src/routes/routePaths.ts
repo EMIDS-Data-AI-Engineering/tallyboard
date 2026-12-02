@@ -27,9 +27,13 @@ export function scoreboardPath(gameId: string): string {
 
 export const PLAYER_QUERY_PARAM = "player";
 
-export function scoreEntryPath(gameId: string, player?: string): string {
+export const ROUND_QUERY_PARAM = "round";
+
+export function scoreEntryPath(gameId: string, player?: string, round?: number): string {
   const path = fillGameId(ROUTE_PATHS.scoreEntry, gameId);
-  return player === undefined ? path : `${path}?${PLAYER_QUERY_PARAM}=${encodeURIComponent(player)}`;
+  if (player === undefined) return path;
+  const withPlayer = `${path}?${PLAYER_QUERY_PARAM}=${encodeURIComponent(player)}`;
+  return round === undefined ? withPlayer : `${withPlayer}&${ROUND_QUERY_PARAM}=${encodeURIComponent(String(round))}`;
 }
 
 export function gameSummaryPath(gameId: string): string {

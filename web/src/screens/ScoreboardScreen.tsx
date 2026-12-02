@@ -19,6 +19,9 @@ import { scoreEntryPath } from "../routes/routePaths";
 import EndGameAction from "./EndGameAction";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
+import RoundScoresTable from "./RoundScoresTable";
+import UndoNotice from "./UndoNotice";
+import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import { loadGameSession } from "./loadGameSession";
 import RenamePlayerForm from "./RenamePlayerForm";
@@ -44,6 +47,7 @@ function StandingsSection({ session }: { session: GameSession }) {
       <PlayerScoreGrid
         standings={playerStandings(session)}
         entryHref={entryHref}
+        renderDetail={(player) => <RoundScoresTable session={session} player={player} />}
       />
     </section>
   );
@@ -129,6 +133,10 @@ function RosterSection({
   );
 }
 
+function playerTotal(session: GameSession, player: string): number {
+  return playerStandings(session).find((standing) => standing.player === player)?.total ?? 0;
+}
+
 function ScoreboardContent({
   initial,
   gameId,
@@ -137,25 +145,43 @@ function ScoreboardContent({
   gameId: string;
 }) {
   const [session, setSession] = useState(initial);
+  const { notice, failed, undo, closeNotice } = useScoreUndo(session, setSession);
+
+  function changeSession(changed: GameSession) {
+    if (changed.round !== session.round) closeNotice();
+    setSession(changed);
+  }
 
   const roundProgress = isGameActive(session) && session.roster.length > 0 && (
     <RoundProgress
       key="round-progress"
       session={session}
-      onSessionChange={setSession}
+      onSessionChange={changeSession}
+    />
+  );
+  const undoNotice = notice && (
+    <UndoNotice
+      key="undo-notice"
+      notice={notice}
+      total={playerTotal(session, notice.change.player)}
+      failed={failed}
+      onUndo={undo}
+      onExpire={closeNotice}
     />
   );
   const roundFirst = hasGameStarted(session);
   return (
     <Stack gap="cards">
       {roundFirst && roundProgress}
+      {roundFirst && undoNotice}
       <RosterSection
         key="roster"
         session={session}
         gameId={gameId}
-        onSessionChange={setSession}
+        onSessionChange={changeSession}
       />
       {!roundFirst && roundProgress}
+      {!roundFirst && undoNotice}
       <StandingsSection session={session} />
       {isGameActive(session) && <EndGameAction session={session} />}
     </Stack>
