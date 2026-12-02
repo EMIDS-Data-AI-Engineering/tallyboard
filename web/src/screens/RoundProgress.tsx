@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Button } from "../components/Button";
+import { ButtonLink } from "../components/ButtonLink";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { isRoundFullyScored } from "../games/isRoundFullyScored";
 import { unscoredPlayers } from "../games/unscoredPlayers";
 import type { GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
+import { roundSummaryPath } from "../routes/routePaths";
 import { dismissPrompt, isPromptDismissed } from "./roundPromptDismissal";
 import { useAdvanceRound } from "./useAdvanceRound";
 
@@ -115,6 +117,11 @@ export default function RoundProgress({
         <Button ref={nextRoundRef} onClick={advance}>
           Next Round
         </Button>
+        {isRoundFullyScored(session) && (
+          <ButtonLink to={roundSummaryPath(id, round)} variant="secondary">
+            View Round Summary
+          </ButtonLink>
+        )}
         <span className="text-text-muted">{pendingHint(pending)}</span>
       </div>
       {promptShowing && (

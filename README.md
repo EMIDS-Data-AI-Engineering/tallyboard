@@ -132,3 +132,16 @@ Automated coverage: unit and flow tests, jest-axe on the notice and table, and c
 ## Live layout check: save status line and Saved Games (TAL-19)
 
 Headless Chromium (driven over CDP) against `vite preview` of a production build with `VITE_SYNC_API_URL=http://127.0.0.1:9` (a port that refuses connections), a seeded game and its key left in the pending ledger, at 1440x900, 768x1024, 375x812 and 375x500. On `/games/:id` the sync warning ('Saved on this device, but the backup copy could not be updated.' with **Retry**) sits directly under the h1: top/bottom 153/197 at 1440x900 and 768x1024, 153/257 at 375x812 and at 375x500 (the page scrolls there; nothing is clipped). A game not saved in this page session shows no 'Saved HH:mm', since that time is unknown. `/games` shows the h1 'Saved Games' and the seeded game's link at every size. There was no horizontal overflow at any width. Not run live: confirming a score, and the Retry cycle against a running API (needs a database); both are covered by the automated tests.
+
+## Round Summary (TAL-17)
+
+`/games/:gameId/rounds/:round` shows, for one round, each player's points (a "Round N scores" card) and a "Cumulative standings" table (R1..RN plus Total through round N, the viewed round marked on accent-lilac) in a labelled, focusable, horizontally scrolling region. Players stay in roster order; nothing is ranked. `:round` must be a whole number from 1 to the current round, otherwise a notice is shown.
+
+- **Entry:** the Scoreboard's Round card shows **View Round Summary** once every player has a score for the current round of an active game. Next Round and the Start-Round prompt are unchanged.
+- **Edit:** each entry links to Score Entry with `return=summary`; an unscored player gets **Enter score**. Saving or deleting there returns to the summary (exactly `return=summary`; any other value returns to the Scoreboard with the undo notice). Score Entry's overwrite confirmation still applies. An ended game shows plain values.
+- **Confirm:** **Confirm & start Round N+1** appears only for an active game, the current round and a fully scored round; otherwise a notice says why. A failed save shows an alert and leaves the round unchanged. Success opens the Scoreboard.
+- **Passive safety:** the summary has no inputs, and rendering, focus, blur, scrolling or leaving never save. Only Confirm writes.
+
+Risks: the summary is optional (Next Round on the Scoreboard still advances without it); edits made from the summary return without the undo notice; "updated cumulative total" is the total through the viewed round. Out of scope: the mockup's Round stats card and Score breakdown bars.
+
+Live-browser layout check (overflow and Confirm position at 375x812 and 375x500) was not run in this session; it is covered only by the automated tests.
