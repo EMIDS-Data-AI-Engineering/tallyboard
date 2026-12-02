@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Button } from "../components/Button";
 import type { ScoreChange } from "../games/ScoreChange";
 import { useUndoWindow } from "./useUndoWindow";
@@ -29,13 +30,21 @@ export default function UndoNotice({ notice, total, failed, onUndo, onExpire }: 
   const { change } = notice;
   const saved = notice.kind === "saved";
   const windowHandlers = useUndoWindow(change, saved, onExpire);
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  // The Undo button unmounts once the undo is done; keep keyboard focus in place on the notice.
+  useEffect(() => {
+    if (!saved) noticeRef.current?.focus();
+  }, [saved]);
 
   return (
     <div
+      ref={noticeRef}
+      tabIndex={-1}
       role="status"
       aria-live="polite"
       {...windowHandlers}
-      className="rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text"
+      className="rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <p className="font-medium">{saved ? savedMessage(change, total) : undoneMessage(change, total)}</p>
       {saved && (
