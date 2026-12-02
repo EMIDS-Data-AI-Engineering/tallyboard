@@ -9,6 +9,7 @@ import { isGameActive } from "../games/completeGame";
 import { playerStandings } from "../games/playerStandings";
 import { existingScore } from "../games/existingScore";
 import { recordScore } from "../games/recordScore";
+import { removeScore } from "../games/removeScore";
 import PageHeader from "../layout/PageHeader";
 import { PLAYER_QUERY_PARAM, scoreboardPath, scoreEntryPath } from "../routes/routePaths";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
@@ -31,9 +32,9 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
   const round = currentRound(session);
   const existing = existingScore(session, player, round);
 
-  function save(points: number): boolean {
+  function saveAndReturn(updated: () => GameSession): boolean {
     try {
-      store.save(recordScore(session, { player, round, points }));
+      store.save(updated());
     } catch {
       return false;
     }
@@ -41,10 +42,15 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
     return true;
   }
 
-  function totalAfter(points: number): number {
-    const updated = recordScore(session, { player, round, points });
-    return playerStandings(updated).find((standing) => standing.player === player)?.total ?? points;
+  const save = (points: number) => saveAndReturn(() => recordScore(session, { player, round, points }));
+  const remove = () => saveAndReturn(() => removeScore(session, { player, round }));
+
+  function totalOf(updated: GameSession, fallback: number): number {
+    return playerStandings(updated).find((standing) => standing.player === player)?.total ?? fallback;
   }
+
+  const totalAfter = (points: number) => totalOf(recordScore(session, { player, round, points }), points);
+  const totalAfterDelete = existing === null ? 0 : totalOf(removeScore(session, { player, round }), 0);
 
   return (
     <Stack gap="cards">
@@ -52,7 +58,15 @@ function ScoreEntryCard({ session, player }: { session: GameSession; player: str
         <p className="text-text-muted">Round {round}</p>
       </Card>
       <Card>
-        <ScoreEntryForm player={player} round={round} existingPoints={existing} totalAfter={totalAfter} onSave={save} />
+        <ScoreEntryForm
+          player={player}
+          round={round}
+          existingPoints={existing}
+          totalAfter={totalAfter}
+          onSave={save}
+          totalAfterDelete={totalAfterDelete}
+          onDelete={remove}
+        />
       </Card>
     </Stack>
   );
