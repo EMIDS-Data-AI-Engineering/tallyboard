@@ -1,7 +1,7 @@
-import type { LocalStore } from "../../src/persistence/ports";
+import type { RemovableLocalStore } from "../../src/persistence/ports";
 
 /** Reusing one backing map across stores simulates a browser restart: the data outlives the registry. */
-export function createInMemoryLocalStore(backing: Map<string, string> = new Map()): LocalStore & {
+export function createInMemoryLocalStore(backing: Map<string, string> = new Map()): RemovableLocalStore & {
   readonly backing: Map<string, string>;
 } {
   return {
@@ -12,6 +12,9 @@ export function createInMemoryLocalStore(backing: Map<string, string> = new Map(
     },
     write(key, value) {
       backing.set(key, JSON.stringify(value));
+    },
+    remove(key) {
+      backing.delete(key);
     },
     keys(prefix) {
       return [...backing.keys()].filter((key) => key.startsWith(prefix));
