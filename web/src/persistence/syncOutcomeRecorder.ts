@@ -22,6 +22,7 @@ export function createSyncOutcomeRecorder(board: SaveStatusBoard, clock: () => D
     if (status?.kind === "sync-failed") board.record(gameId, { kind: "saved", at: status.savedAt });
   };
   const failed = (gameId: string, error: unknown) => {
+    if (board.get(gameId)?.kind === "local-failed") return;
     board.record(gameId, { kind: "sync-failed", savedAt: savedAtOf(gameId), reason: failureReasonOf(error) });
   };
   return {
