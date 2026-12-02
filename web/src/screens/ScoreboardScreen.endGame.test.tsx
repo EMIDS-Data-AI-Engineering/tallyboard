@@ -45,6 +45,7 @@ describe("Scoreboard End Game", () => {
     const { router, sessionStore } = await openScoreboard();
 
     fireEvent.click(endGameButton());
+    fireEvent.click(screen.getByRole("button", { name: "End game" }));
 
     expect(sessionStore.find(SAMPLE_GAME_ID)?.completedAt).toEqual(expect.any(String));
     expect(router.state.location.pathname).toBe(`/games/${SAMPLE_GAME_ID}/summary`);
@@ -67,6 +68,7 @@ describe("Scoreboard End Game", () => {
     const { router } = await openScoreboard(null, true);
 
     fireEvent.click(endGameButton());
+    fireEvent.click(screen.getByRole("button", { name: "End game" }));
 
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(router.state.location.pathname).toBe(`/games/${SAMPLE_GAME_ID}`);
