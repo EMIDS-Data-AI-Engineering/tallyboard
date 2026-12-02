@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "../components/Button";
 import type { ScoreChange } from "../games/ScoreChange";
+import { autoSavedMessage } from "./GameNotices";
 import { useUndoWindow } from "./useUndoWindow";
 
 export type UndoNoticeState = { kind: "saved" | "undone"; change: ScoreChange };
@@ -12,6 +13,8 @@ interface UndoNoticeProps {
   /** The player's total after the change shown. */
   total: number;
   failed: boolean;
+  /** When the game was last saved locally; shown here because this live region is the one the host hears. */
+  savedAt?: Date;
   onUndo: () => void;
   onExpire: () => void;
 }
@@ -26,7 +29,7 @@ function undoneMessage({ player, round, previous }: ScoreChange, total: number):
 }
 
 /** A polite live region telling the scorekeeper what was saved, with an Undo while the window is open. */
-export default function UndoNotice({ notice, total, failed, onUndo, onExpire }: UndoNoticeProps) {
+export default function UndoNotice({ notice, total, failed, savedAt, onUndo, onExpire }: UndoNoticeProps) {
   const { change } = notice;
   const saved = notice.kind === "saved";
   const windowHandlers = useUndoWindow(change, saved, onExpire);
@@ -47,6 +50,7 @@ export default function UndoNotice({ notice, total, failed, onUndo, onExpire }: 
       className="rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <p className="font-medium">{saved ? savedMessage(change, total) : undoneMessage(change, total)}</p>
+      {savedAt && <p className="mt-1 text-sm text-text">{autoSavedMessage(savedAt)}</p>}
       {saved && (
         <Button
           variant="secondary"

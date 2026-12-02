@@ -3,7 +3,7 @@ import { createPersistenceService } from "./persistenceService";
 
 describe("save(key, undefined or null)", () => {
   it("is refused with invalid-value before any local write or sync", async () => {
-    const local = { read: () => null, write: vi.fn() };
+    const local = { read: () => null, keys: () => [], write: vi.fn() };
     const remote = { put: vi.fn(), get: vi.fn() };
     const service = createPersistenceService({ local, remote });
 
@@ -13,7 +13,7 @@ describe("save(key, undefined or null)", () => {
   });
 
   it("refuses null with invalid-value before any local write or sync", async () => {
-    const local = { read: () => null, write: vi.fn() };
+    const local = { read: () => null, keys: () => [], write: vi.fn() };
     const remote = { put: vi.fn(), get: vi.fn() };
     const service = createPersistenceService({ local, remote });
 
