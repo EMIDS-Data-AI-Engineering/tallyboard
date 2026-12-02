@@ -3,6 +3,7 @@ import { createRoutesFromElements, Route } from "react-router-dom";
 import CreateGameScreen from "../screens/CreateGameScreen";
 import AppLayout from "../layout/AppLayout";
 import AddPlayersScreen from "../screens/AddPlayersScreen";
+import GameSummaryScreen from "../screens/GameSummaryScreen";
 import HomeScreen from "../screens/HomeScreen";
 import NotFoundScreen from "../screens/NotFoundScreen";
 import PlaceholderScreen from "../screens/PlaceholderScreen";
@@ -31,7 +32,7 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.addPlayers, title: "Add Players", element: <AddPlayersScreen /> },
   { path: ROUTE_PATHS.scoreEntry, title: "Score Entry", element: <ScoreEntryScreen /> },
   { path: ROUTE_PATHS.roundSummary, title: "Round Summary", element: <RoundSummaryScreen /> },
-  placeholder(ROUTE_PATHS.gameSummary, "Game Summary"),
+  { path: ROUTE_PATHS.gameSummary, title: "Game Summary", element: <GameSummaryScreen /> },
   placeholder(ROUTE_PATHS.resumeGame, "Resume Game"),
   placeholder(ROUTE_PATHS.gameHistoryDetail, "Game History Detail"),
   { path: ROUTE_PATHS.playerRegistry, title: "Player Registry", element: <PlayerRegistryScreen /> },

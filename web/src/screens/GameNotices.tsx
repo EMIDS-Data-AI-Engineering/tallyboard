@@ -4,6 +4,7 @@ import { savedTimeLabel } from "./savedTimeLabel";
 import type { RestoredGameLoad } from "./useRestoredGameSession";
 
 export const GAME_ENDED_MESSAGE = "This game has ended.";
+export const GAME_NOT_ENDED_MESSAGE = "This game has not ended yet.";
 export const GAME_NOT_FOUND_MESSAGE = "Game not found.";
 export const GAME_UNREADABLE_MESSAGE = "The game could not be loaded. Check that browser storage is available and try again.";
 
@@ -15,6 +16,9 @@ export const BACKUP_UNAVAILABLE_MESSAGE = "The game could not be loaded and no u
 export const SAVED_GAME_UNREADABLE_MESSAGE = "This saved game could not be read.";
 export const SAVED_GAMES_UNREADABLE_MESSAGE = "Saved games could not be listed. Check that browser storage is available and try again.";
 export const NO_SAVED_GAMES_MESSAGE = "No saved games yet.";
+
+export const resultsSavedMessage = (gameName: string): string =>
+  `${gameName} is saved on this device. You can find it under Saved Games.`;
 
 export const autoSavedMessage = (savedAt: Date): string => `Saved ${savedTimeLabel(savedAt)}`;
 

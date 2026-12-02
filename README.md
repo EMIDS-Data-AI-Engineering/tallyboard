@@ -147,3 +147,11 @@ Risks: the summary is optional (Next Round on the Scoreboard still advances with
 Live-browser layout check: headless Chromium (Playwright) against `vite preview`, a seeded 4-player game on Round 5, `/games/:id/rounds/5`, at 1440x900, 768x1024, 375x812 and 375x500. The h1 is 'Round Summary' at every size. The first run found a real defect: at 375px the single-column grid let the table's minimum width stretch the page (horizontal overflow 80px, scroll region not scrolling). The grid now uses `grid-cols-[minmax(0,1fr)]` below md; after the fix page overflow is 0 at all four sizes and the standings region scrolls on its own (scrollWidth 403 vs clientWidth 307 at 375px, 324 at 768px; no overflow at 1440px). The Confirm & start Round 6 button (44px high) is reachable by scrolling to the bottom at 375x812 and 375x500 (page height 1021px, so it scrolls rather than clips). Focus after Confirm: headless Chromium (Playwright for Python, `vite preview` of the production build), a seeded two-player game fully scored on Round 2, confirming from `/games/g1/rounds/2` at 1440x900, 768x1024, 375x812 and 375x500: the Scoreboard opened at `/games/g1` with focus on the Round card's `h2` 'Round 3' at all four sizes.
 
 The table's border (`--color-border`) and focus ring are checked by computed contrast in `web/tests/roundSummaryContrast.test.ts`.
+
+## Game Summary (TAL-18)
+
+End Game on the Scoreboard now asks "End this game?" (focus on Cancel). Confirming saves the game as ended through the auto-saving store and opens the Game Summary: final standings in rank order (ties share a rank, roster order within a tie, "Winner" badge for everyone tied for first once any score exists), a "Results saved" confirmation, a Done link to Home, and the round-by-round table. The screen is read-only. A game that has not ended shows "This game has not ended yet." with a link back to the Scoreboard.
+
+Out of scope from the mockup: statistics cards, spotlight artwork, dismiss button, "View game history" and "Start new game". The copy says "saved on this device ... under Saved Games" because the app has no history feature.
+
+Live Chromium layout check (1440x900, 768x1024, 375x812, 375x500): not run; no browser was available in the build sandbox.
