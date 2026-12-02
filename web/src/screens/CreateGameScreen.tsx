@@ -15,24 +15,33 @@ import { useOldestGameOverwrite } from "./useOldestGameOverwrite";
 import { addPlayersPath, ROUTE_PATHS } from "../routes/routePaths";
 
 const SAVE_FAILED_MESSAGE = "The game could not be saved. Please try again.";
+const REMOVAL_FAILED_MESSAGE = "The new game was saved, but the oldest saved game could not be removed, so more than five games are stored.";
 
 export default function CreateGameScreen() {
   const navigate = useNavigate();
   const { store, clock, generateId } = useGameSetup();
   const [rawName, setRawName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const [savedWithLeftover, setSavedWithLeftover] = useState<GameSession | null>(null);
 
   const retention = useSavedGameRetention();
   const overwrite = useOldestGameOverwrite();
 
   function save(session: GameSession, oldest: SavedGameRow | null) {
+    let removalError: unknown;
     try {
-      saveNewGame({ session, overwrite: oldest, store, retention });
+      ({ removalError } = saveNewGame({ session, overwrite: oldest, store, retention }));
     } catch {
       setProblem(SAVE_FAILED_MESSAGE);
       return;
     }
-    navigate(addPlayersPath(session.id));
+    if (removalError === null) navigate(addPlayersPath(session.id));
+    else reportFailedRemoval(session);
+  }
+
+  function reportFailedRemoval(session: GameSession) {
+    setProblem(REMOVAL_FAILED_MESSAGE);
+    setSavedWithLeftover(session);
   }
 
   function findOldestToOverwrite(): SavedGameRow | null | undefined {
@@ -87,6 +96,11 @@ export default function CreateGameScreen() {
         )}
         {overwrite.pending && (
           <OldestGameOverwritePanel game={overwrite.pending.oldest} onProceed={proceedWithOverwrite} onCancel={overwrite.cancel} />
+        )}
+        {savedWithLeftover && (
+          <Button type="button" onClick={() => navigate(addPlayersPath(savedWithLeftover.id))}>
+            Continue to add players
+          </Button>
         )}
         <div className="flex flex-wrap gap-3">
           <Button ref={overwrite.createButton} type="submit">Create &amp; add players</Button>

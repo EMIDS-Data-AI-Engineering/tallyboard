@@ -14,3 +14,7 @@ export function isAtSavedGameLimit(rows: readonly SavedGameRow[]): boolean {
 export function visibleSavedGames(rows: readonly SavedGameRow[]): SavedGameRow[] {
   return rows.slice(0, SAVED_GAME_LIMIT);
 }
+
+export function gamesBeyondSavedGameLimit(rows: readonly SavedGameRow[]): SavedGameRow[] {
+  return rows.slice(SAVED_GAME_LIMIT);
+}
