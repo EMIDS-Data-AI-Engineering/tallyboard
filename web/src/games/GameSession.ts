@@ -77,7 +77,7 @@ function readCompletedAt(record: Record<string, unknown>): string | null {
   return completedAt;
 }
 
-function highestScoredRound(scores: readonly ScoreEntry[]): number {
+export function highestScoredRound(scores: readonly ScoreEntry[]): number {
   return scores.reduce((highest, entry) => Math.max(highest, entry.round), FIRST_ROUND);
 }
 

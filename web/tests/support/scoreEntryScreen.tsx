@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import type { GameSession } from "../../src/games/GameSession";
+import { highestScoredRound, type GameSession } from "../../src/games/GameSession";
 import type { LocalStore } from "../../src/persistence/ports";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "./routing";
@@ -14,9 +14,7 @@ export interface SeedScore {
 
 export const ROSTER = ["Sofia", "Jane Doe"];
 
-const highestRound = (scores: SeedScore[]) => scores.reduce((highest, entry) => Math.max(highest, entry.round), 1);
-
-export function sessionWith(scores: SeedScore[] = [], completedAt: string | null = null, round = highestRound(scores)) {
+export function sessionWith(scores: SeedScore[] = [], completedAt: string | null = null, round = highestScoredRound(scores)) {
   return {
     id: SAMPLE_GAME_ID,
     name: "Friday Rummy",

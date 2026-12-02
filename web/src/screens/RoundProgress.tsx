@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Button } from "../components/Button";
 import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
@@ -16,18 +16,32 @@ function playersLabel(count: number): string {
 }
 
 function pendingHint(pending: number): string {
-  return pending === 0 ? "All players scored" : `${playersLabel(pending)} not scored yet`;
+  return pending === 0
+    ? "All players scored"
+    : `${playersLabel(pending)} not scored yet`;
 }
 
 interface AdvancePromptProps {
   round: number;
+  promptRef: Ref<HTMLDivElement>;
   onAdvance: () => void;
   onDismiss: () => void;
 }
 
-function AdvancePrompt({ round, onAdvance, onDismiss }: AdvancePromptProps) {
+function AdvancePrompt({
+  round,
+  promptRef,
+  onAdvance,
+  onDismiss,
+}: AdvancePromptProps) {
   return (
-    <div role="status" className="mt-4 rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text">
+    <div
+      role="status"
+      ref={promptRef}
+      tabIndex={-1}
+      aria-label={`Start Round ${round + 1}`}
+      className="mt-4 rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text"
+    >
       <p className="font-medium">
         Every player has a Round {round} score. Start Round {round + 1}?
       </p>
@@ -46,9 +60,14 @@ interface RoundProgressProps {
   onSessionChange: (session: GameSession) => void;
 }
 
-export default function RoundProgress({ session, onSessionChange }: RoundProgressProps) {
+export default function RoundProgress({
+  session,
+  onSessionChange,
+}: RoundProgressProps) {
   const { promptDismissals } = useGameSetup();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const promptRef = useRef<HTMLDivElement>(null);
+  const nextRoundRef = useRef<HTMLButtonElement>(null);
   const [dismissedHere, setDismissedHere] = useState<number | null>(null);
   const { advance, failed } = useAdvanceRound(session, (advanced) => {
     onSessionChange(advanced);
@@ -56,30 +75,55 @@ export default function RoundProgress({ session, onSessionChange }: RoundProgres
   });
   const { round, id, roster } = session;
   const pending = unscoredPlayers(session).length;
-  const dismissed = dismissedHere === round || isPromptDismissed(promptDismissals, id, round);
+  const dismissed =
+    dismissedHere === round || isPromptDismissed(promptDismissals, id, round);
+
+  const promptShowing = isRoundFullyScored(session) && !dismissed;
+
+  // Only on opening the Scoreboard: bring an unanswered prompt into view and have it announced.
+  useEffect(() => {
+    promptRef.current?.focus();
+  }, []);
 
   function dismiss() {
     dismissPrompt(promptDismissals, id, round);
     setDismissedHere(round);
+    nextRoundRef.current?.focus();
   }
 
   return (
-    <section aria-labelledby={ROUND_HEADING_ID} className={CARD_SURFACE_CLASSES}>
-      <h2 id={ROUND_HEADING_ID} ref={headingRef} tabIndex={-1} className={CARD_HEADING_CLASSES}>
+    <section
+      aria-labelledby={ROUND_HEADING_ID}
+      className={CARD_SURFACE_CLASSES}
+    >
+      <h2
+        id={ROUND_HEADING_ID}
+        ref={headingRef}
+        tabIndex={-1}
+        className={CARD_HEADING_CLASSES}
+      >
         Round {round}
       </h2>
       <p className="mt-1 text-text-muted">{`${roster.length - pending} of ${playersLabel(roster.length)} scored`}</p>
       {failed && (
         <p role="alert" className="mt-2 text-danger">
-          The round could not be advanced. Check that browser storage is available and try again.
+          The round could not be advanced. Check that browser storage is
+          available and try again.
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button onClick={advance}>Next Round</Button>
+        <Button ref={nextRoundRef} onClick={advance}>
+          Next Round
+        </Button>
         <span className="text-text-muted">{pendingHint(pending)}</span>
       </div>
-      {isRoundFullyScored(session) && !dismissed && (
-        <AdvancePrompt round={round} onAdvance={advance} onDismiss={dismiss} />
+      {promptShowing && (
+        <AdvancePrompt
+          round={round}
+          promptRef={promptRef}
+          onAdvance={advance}
+          onDismiss={dismiss}
+        />
       )}
     </section>
   );
