@@ -4,4 +4,4 @@ export type SyncFailureReason = "unreachable" | "unconfigured";
 export type SaveStatus =
   | { kind: "saved"; at: Date }
   | { kind: "local-failed" }
-  | { kind: "sync-failed"; savedAt: Date; reason: SyncFailureReason };
+  | { kind: "sync-failed"; savedAt?: Date; reason: SyncFailureReason };
