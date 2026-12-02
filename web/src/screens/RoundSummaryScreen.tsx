@@ -22,7 +22,7 @@ function SummaryContent({ session, round }: { session: GameSession; round: numbe
     <Stack gap="cards">
       <SaveStatusLine gameId={session.id} />
       {!active && <Notice message={GAME_ENDED_MESSAGE} />}
-      <div className="grid gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start">
         <RoundScoresCard gameId={session.id} round={round} rows={rows} editable={active} />
         <CumulativeStandingsTable round={round} rows={rows} />
       </div>
