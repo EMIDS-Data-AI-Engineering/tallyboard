@@ -17,6 +17,7 @@ const sampleSession = (completedAt: string | null) => ({
   roster: ["Sofia", "Jane Doe"],
   scores: [],
   completedAt,
+  round: 1,
 });
 
 async function openScoreboard(completedAt: string | null = null, failSaves = false) {

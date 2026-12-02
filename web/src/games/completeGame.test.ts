@@ -11,6 +11,7 @@ const activeSession = {
   roster: ["Sofia"],
   scores: [],
   completedAt: null,
+  round: 1,
 };
 
 describe("completeGame", () => {

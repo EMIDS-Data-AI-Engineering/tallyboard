@@ -25,6 +25,7 @@ async function openScoreboard(roster: string[], scores: Entry[] = []) {
     roster,
     scores,
     completedAt: null,
+    round: 1,
   });
   return renderAt(`/games/${SAMPLE_GAME_ID}`, [], { store: createInMemoryLocalStore(), sessionStore });
 }
