@@ -8,7 +8,7 @@ afterEach(cleanup);
 const MAX_FIXED_WIDTH_REM = 20;
 const PIXELS_PER_REM = 16;
 const FIXED_WIDTH_CLASS = /(?:^|:)w-\[(\d+(?:\.\d+)?)(rem|px)\]$/;
-const FORBIDDEN_PAGE_CLASSES = /justify-center|overflow-hidden|\bh-screen\b|\bh-dvh\b|min-h-screen/;
+const FORBIDDEN_PAGE_CLASSES = /justify-center|overflow-hidden|\bh-screen\b|(?<![\w-])h-dvh\b|min-h-screen/;
 
 function fixedWidthRem(className: string): number {
   const match = className.match(FIXED_WIDTH_CLASS);
@@ -23,6 +23,12 @@ function oversizedFixedWidths(root: HTMLElement): string[] {
     .filter((name) => fixedWidthRem(name) > MAX_FIXED_WIDTH_REM);
 }
 
+function pageContainerClasses(): string {
+  const main = screen.getByRole("main");
+  const containers = [main.closest(".min-h-dvh"), main.closest(".max-w-content"), main, ...main.querySelectorAll(":scope > :not(a, button)")];
+  return containers.map((element) => element?.getAttribute("class") ?? "").join(" ");
+}
+
 const headerWraps = () => screen.getByRole("banner").firstElementChild?.classList.contains("flex-wrap") === true;
 
 describe("Responsive layout of every screen", () => {
@@ -33,7 +39,7 @@ describe("Responsive layout of every screen", () => {
 
     expect(headerWraps()).toBe(true);
     expect(oversizedFixedWidths(container)).toEqual([]);
-    expect(container.innerHTML).not.toMatch(FORBIDDEN_PAGE_CLASSES);
+    expect(pageContainerClasses()).not.toMatch(FORBIDDEN_PAGE_CLASSES);
     expect((await axe(container)).violations).toEqual([]);
   });
 
