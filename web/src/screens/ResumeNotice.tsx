@@ -17,15 +17,17 @@ function resumeMessage(point: ResumePoint): string | null {
 interface ResumeNoticeProps {
   point: ResumePoint;
   onDismiss: () => void;
+  /** False on the first render, so the live region is mounted empty and the message arrives after mount. */
+  announce: boolean;
 }
 
-export default function ResumeNotice({ point, onDismiss }: ResumeNoticeProps) {
+export default function ResumeNotice({ point, onDismiss, announce }: ResumeNoticeProps) {
   const message = resumeMessage(point);
   if (message === null) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text">
       <p role="status" aria-live="polite">
-        {message}
+        {announce ? message : ""}
       </p>
       <Button variant="secondary" className="min-h-11" onClick={onDismiss}>
         {DISMISS_LABEL}
