@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Stack } from "../components/Stack";
@@ -147,12 +147,10 @@ function ScoreboardContent({
   initial,
   gameId,
   resumed,
-  announce,
 }: {
   initial: GameSession;
   gameId: string;
   resumed: boolean;
-  announce: boolean;
 }) {
   const [session, setSession] = useState(initial);
   const [arrivalPoint] = useState(() => resumePoint(initial));
@@ -198,7 +196,7 @@ function ScoreboardContent({
   return (
     <Stack gap="cards">
       <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
-      {noticeOpen && session === initial && <ResumeNotice point={arrivalPoint} onDismiss={dismissResumeNotice} announce={announce} />}
+      {noticeOpen && session === initial && <ResumeNotice point={arrivalPoint} onDismiss={dismissResumeNotice} />}
       {roundFirst && roundProgress}
       {roundFirst && undoNotice}
       <RosterSection
@@ -219,15 +217,13 @@ export default function ScoreboardScreen({ resumed = false }: { resumed?: boolea
   const { gameId = "" } = useParams();
   const { store, backup } = useGameSetup();
   const loaded = useRestoredGameSession(store, backup, gameId);
-  const [announce, setAnnounce] = useState(false);
-  useEffect(() => setAnnounce(true), []);
   const session = loaded.status === "found" || loaded.status === "restored" ? loaded.session : null;
 
   return (
     <>
       <PageHeader title="Scoreboard" />
       <GameLoadProblem status={loaded.status} />
-      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} announce={announce} />}
+      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} />}
     </>
   );
 }

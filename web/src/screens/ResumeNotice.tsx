@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState } from "react";
 import { Button } from "../components/Button";
 import type { ResumePoint } from "../games/resumePoint";
 import {
@@ -17,11 +18,12 @@ function resumeMessage(point: ResumePoint): string | null {
 interface ResumeNoticeProps {
   point: ResumePoint;
   onDismiss: () => void;
-  /** False on the first render, so the live region is mounted empty and the message arrives after mount. */
-  announce: boolean;
 }
 
-export default function ResumeNotice({ point, onDismiss, announce }: ResumeNoticeProps) {
+export default function ResumeNotice({ point, onDismiss }: ResumeNoticeProps) {
+  // Mounted empty, filled after mount, so each notice instance is announced when it appears.
+  const [announce, setAnnounce] = useState(false);
+  useLayoutEffect(() => setAnnounce(true), []);
   const message = resumeMessage(point);
   if (message === null) return null;
   return (
