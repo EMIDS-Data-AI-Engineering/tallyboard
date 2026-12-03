@@ -208,3 +208,13 @@ Live Chromium check: headless Chromium (Playwright for Python) against `vite pre
 Out of scope: podium, charts, summary cards, export, previous/next game.
 
 Live Chromium check: headless Chromium (Playwright for Python) against `vite preview` of the production build, at 1440x900, 768x1024, 375x812 and 375x500. Seeded storage: seven stored games (four completed, one with a very long name; two in progress; one unreadable), then two completed games, then none completed. Home shows the Game History button at every size. With seven stored games `/history` lists the four completed ones newest first with names and totals ("Sofia: 5", "Jane Doe: 3") and none of the in-progress or unreadable ones; with two it lists two; with none it shows the empty notice. Page horizontal overflow is 0 in every case. The first entry's View details link is 44px high, at 334-378px from the top at 1440x900 and 768x1024 and 350-394px at 375x812 and 375x500, so it is inside the viewport at every size. View details opens the detail view, whose "Back to Game History" link (44px high) returns to `/history`. Browser storage is unchanged after browsing and opening a detail view. No layout defect was found.
+
+## Scoreboard performance (TAL-29)
+
+The Scoreboard updates from local state only. Confirming a score writes the game to localStorage synchronously, then the backend sync and retry run in the background without being awaited. No route uses `lazy()` or `<Suspense>`, so no screen transition shows a loading gate.
+
+- **AC4 (the write does not block the UI thread):** the synchronous local write is kept on purpose. It keeps "Saved" truthful, lets a failed write be refused inline, and loses nothing if the tab is killed. Its cost is tested: a 12-player, 20-round game writes in under one 16 ms frame at the median over five runs. Everything slow (network, retry, pending-sync ledger) is asynchronous.
+- **ScoreboardScreen:** the standings are computed once per render and shared by the standings grid and the undo-notice total.
+- **Tests:** timing budgets are named in `web/src/testing/performanceBudget.ts`. They are measured in happy-dom, which is slower than a browser and varies with machine load.
+- **Not measured:** no real mobile device was measured, and no throttled headless-Chromium run was done for this change.
+- **Out of scope:** when no local copy of a game exists, a brief notice shows while the backend restore runs. That is recovery, not normal play.
