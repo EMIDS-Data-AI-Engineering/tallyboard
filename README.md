@@ -215,6 +215,16 @@ The Scoreboard updates from local state only. Confirming a score writes the game
 
 - **AC4 (the write does not block the UI thread):** the synchronous local write is kept on purpose. It keeps "Saved" truthful, lets a failed write be refused inline, and loses nothing if the tab is killed. Its cost is tested: a 12-player, 20-round game writes in under one 16 ms frame at the median over five runs. Everything slow (network, retry, pending-sync ledger) is asynchronous.
 - **ScoreboardScreen:** the standings are computed once per render and shared by the standings grid and the undo-notice total.
-- **Tests:** timing budgets are named in `web/src/testing/performanceBudget.ts`. They are measured in happy-dom, which is slower than a browser and varies with machine load.
-- **Not measured:** no real mobile device was measured, and no throttled headless-Chromium run was done for this change.
+- **Tests:** timing budgets are named in `web/src/testing/performanceBudget.ts` (`SCOREBOARD_UPDATE_BUDGET_MS = 200`). Wall-clock timing is not asserted in the suite, because it measures machine load when many test files run in parallel; the suite instead asserts that a confirm runs the standings calculation exactly once for the Scoreboard render and that the new total is in the DOM straight away. The 200 ms budget is checked in the live run below.
+- **AC1 timing evidence (live, throttled):** headless Chromium (chrome-headless-shell from `/opt/ms-playwright`, driven over the Chrome DevTools Protocol from a temporary script that is not committed) against `vite preview` of the production build, with `Emulation.setCPUThrottlingRate` = 4. A 12-player game with 19 scored rounds was seeded in localStorage; on each of five rounds-20 score entries the script clicked Confirm and measured `performance.now()` from the click to the new total link being in the DOM. Times are in ms; the budget is 200 ms.
+
+  | Viewport | Five confirm-to-total times | Median |
+  | --- | --- | --- |
+  | 1440x900 | 51.1 / 60.9 / 71.2 / 47.6 / 56.2 | 56.2 |
+  | 768x1024 | 68.2 / 45.3 / 57.9 / 53.7 / 60.9 | 57.9 |
+  | 375x812 | 55.6 / 58.5 / 61.0 / 49.6 / 76.1 | 58.5 |
+  | 375x500 | 54.6 / 60.2 / 57.8 / 50.2 / 98.2 | 57.8 |
+
+  Every median and every single run is under 200 ms. At every viewport the stored game already held the new score straight after each confirm click, no loading indicator (progressbar, `aria-busy`, "Loading" text) appeared at any step of Scoreboard to Score Entry to Scoreboard, and page horizontal overflow was 0. The page scrolls vertically at every size, including 375x500. The measurement includes up to one animation frame of polling granularity.
+- **Not measured:** no real mobile device was measured. AC1's timing evidence is this 4x CPU-throttled desktop browser run, a proxy for a mid-range phone.
 - **Out of scope:** when no local copy of a game exists, a brief notice shows while the backend restore runs. That is recovery, not normal play.
