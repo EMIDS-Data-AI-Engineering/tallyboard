@@ -15,11 +15,11 @@ describe("SavedGamesScreen", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Saved Games" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Friday Rummy/ }));
-    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a");
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a/resume");
     expect(screen.getByText(/Active \(Round 2\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Old Final/ }));
     expect(screen.getAllByRole("link", { name: "Resume" })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-b");
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-b/resume");
     expect(screen.getByText(/Ended/)).toBeTruthy();
     const { axe } = await import("jest-axe");
     expect((await axe(container)).violations).toEqual([]);
