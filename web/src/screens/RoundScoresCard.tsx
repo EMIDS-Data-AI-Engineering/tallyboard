@@ -40,7 +40,7 @@ export default function RoundScoresCard({ gameId, round, rows, editable }: Round
       <ul className="mt-4 flex flex-col gap-1">
         {rows.map((row) => (
           <li key={row.player} className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-text">
-            <span className="font-medium">{row.player}</span>
+            <span className="min-w-0 break-words font-medium">{row.player}</span>
             <EntryValue gameId={gameId} round={round} row={row} editable={editable} />
           </li>
         ))}
