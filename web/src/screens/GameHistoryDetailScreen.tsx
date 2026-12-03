@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { ButtonLink } from "../components/ButtonLink";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { Stack } from "../components/Stack";
@@ -6,9 +6,8 @@ import type { GameSession } from "../games/GameSession";
 import { useGameSetup } from "../games/GameSetupContext";
 import { roundByRoundBreakdown, type RoundByRoundBreakdown } from "../games/roundByRoundBreakdown";
 import PageHeader from "../layout/PageHeader";
-import { ROUTE_PATHS } from "../routes/routePaths";
+import { backLinkFor } from "../routes/historyBackLink";
 import {
-  BACK_TO_SAVED_GAMES_LABEL,
   COMPLETED_LABEL,
   GameLoadProblem,
   NO_SCORES_MESSAGE,
@@ -27,6 +26,7 @@ function StatusLabel({ session, completed }: { session: GameSession; completed: 
 }
 
 function History({ session, breakdown }: { session: GameSession; breakdown: RoundByRoundBreakdown }) {
+  const back = backLinkFor(useLocation().search);
   return (
     <>
       <PageHeader title={TITLE} intro={historyIntro(session.name, createdDateLabel(session.createdAt))} />
@@ -39,7 +39,7 @@ function History({ session, breakdown }: { session: GameSession; breakdown: Roun
           {!breakdown.anyScoreEntered && <p className="mt-4 text-text-muted">{NO_SCORES_MESSAGE}</p>}
         </div>
         <div>
-          <ButtonLink variant="secondary" to={ROUTE_PATHS.savedGames}>{BACK_TO_SAVED_GAMES_LABEL}</ButtonLink>
+          <ButtonLink variant="secondary" to={back.to}>{back.label}</ButtonLink>
         </div>
       </Stack>
     </>

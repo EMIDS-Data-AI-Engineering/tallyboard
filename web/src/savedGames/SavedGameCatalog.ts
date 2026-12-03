@@ -1,5 +1,6 @@
 import { parseGameSession } from "../games/GameSession";
 import { isGameActive } from "../games/completeGame";
+import { playerStandings, type PlayerStanding } from "../games/playerStandings";
 import { roundsScored } from "../games/roundsScored";
 
 export interface ReadableSavedGame {
@@ -11,6 +12,8 @@ export interface ReadableSavedGame {
   round: number;
   players: number;
   roundsScored: number;
+  /** Each roster player's final total, in roster order. */
+  standings: PlayerStanding[];
 }
 
 export interface UnreadableSavedGame {
@@ -39,6 +42,7 @@ export function toSavedGameRow(id: string, stored: unknown): SavedGameRow {
       round: session.round,
       players: session.roster.length,
       roundsScored: roundsScored(session),
+      standings: playerStandings(session),
     };
   } catch {
     return { readable: false, id };
