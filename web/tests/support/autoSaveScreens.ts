@@ -10,7 +10,7 @@ const catalogModule = "../../src/savedGames/storedSavedGameCatalog";
 
 export interface AutoSaveOptions {
   /** Sessions already in local storage, as after an earlier visit. */
-  seed?: Array<{ id: string }>;
+  seed?: Array<{ id: string; [field: string]: unknown }>;
   /** Raw stored text by key, for corrupt entries. */
   raw?: Record<string, string>;
   backend?: ReturnType<typeof createScriptedRemote>;

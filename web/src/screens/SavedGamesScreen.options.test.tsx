@@ -26,7 +26,7 @@ describe("SavedGamesScreen options", () => {
 
     expect(nameButton("Friday Rummy").getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("group", { name: "Friday Rummy" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a");
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a/resume");
     expect(screen.getByRole("link", { name: "View History" }).getAttribute("href")).toBe("/games/game-a/rounds/3");
   });
 
@@ -56,7 +56,7 @@ describe("SavedGamesScreen options", () => {
 
     expect(nameButton("Friday Rummy").getAttribute("aria-expanded")).toBe("false");
     expect(screen.getAllByRole("link", { name: "Resume" })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-b");
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-b/resume");
   });
 
   it("AC4 an unreadable row keeps its Scoreboard link and has no options button", async () => {

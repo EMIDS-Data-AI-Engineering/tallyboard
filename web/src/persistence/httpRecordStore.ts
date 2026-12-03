@@ -28,6 +28,7 @@ export function createHttpRecordStore({ fetch, baseUrl }: HttpRecordStoreOptions
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ value }),
+        keepalive: true,
       });
       return requireOk(response).json();
     },
