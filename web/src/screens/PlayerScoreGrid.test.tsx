@@ -29,7 +29,7 @@ describe("PlayerScoreGrid", () => {
   it("is one column at its base width", async () => {
     const { container } = await renderGrid([{ player: "Sofia", total: 1 }]);
 
-    expect(container.querySelector(".grid-cols-1")).not.toBeNull();
+    expect(container.querySelector(".grid-cols-\\[repeat\\(auto-fill\\,minmax\\(min\\(100\\%\\,15rem\\)\\,1fr\\)\\)\\]")).not.toBeNull();
   });
 
   it("wraps long names rather than truncating them", async () => {

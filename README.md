@@ -208,3 +208,10 @@ Live Chromium check: headless Chromium (Playwright for Python) against `vite pre
 Out of scope: podium, charts, summary cards, export, previous/next game.
 
 Live Chromium check: headless Chromium (Playwright for Python) against `vite preview` of the production build, at 1440x900, 768x1024, 375x812 and 375x500. Seeded storage: seven stored games (four completed, one with a very long name; two in progress; one unreadable), then two completed games, then none completed. Home shows the Game History button at every size. With seven stored games `/history` lists the four completed ones newest first with names and totals ("Sofia: 5", "Jane Doe: 3") and none of the in-progress or unreadable ones; with two it lists two; with none it shows the empty notice. Page horizontal overflow is 0 in every case. The first entry's View details link is 44px high, at 334-378px from the top at 1440x900 and 768x1024 and 350-394px at 375x812 and 375x500, so it is inside the viewport at every size. View details opens the detail view, whose "Back to Game History" link (44px high) returns to `/history`. Browser storage is unchanged after browsing and opening a detail view. No layout defect was found.
+
+## Responsive layout (TAL-27)
+
+- The Scoreboard grid uses `Grid columns="fill"`: `repeat(auto-fill, minmax(min(100%, 15rem), 1fr))`, so cards are never narrower than 15rem and a single column never overflows at 320px.
+- The header row wraps (`flex-wrap gap-3`); the content well stays capped at `max-w-content` and centred.
+- Score Entry actions wrap and keep their labels on one line; the "Restored from the backup copy." notice sits directly under the page heading.
+- Not yet verified in a live browser; unit tests check classes and DOM order only (happy-dom does no layout).

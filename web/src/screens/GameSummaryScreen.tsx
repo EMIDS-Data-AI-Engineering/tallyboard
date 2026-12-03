@@ -13,15 +13,16 @@ import FinalStandingsTable from "./FinalStandingsTable";
 import { GAME_NOT_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import ResultsSavedNotice from "./ResultsSavedNotice";
 import SaveStatusLine from "./SaveStatusLine";
-import { useRestoredGameSession } from "./useRestoredGameSession";
+import { useRestoredGameSession, type RestoredGameLoad } from "./useRestoredGameSession";
 
 const TITLE = "Game Summary";
 
-function EndedSummary({ session }: { session: GameSession }) {
+function EndedSummary({ session, status }: { session: GameSession; status: RestoredGameLoad["status"] }) {
   const standings = rankedStandings(roundSummary(session, session.round));
   return (
     <>
       <PageHeader title={TITLE} intro={`${session.name} · Final results`} />
+      <GameLoadProblem status={status} />
       <Stack gap="cards">
         <SaveStatusLine gameId={session.id} hideSavedTime />
         <ResultsSavedNotice gameName={session.name} />
@@ -35,10 +36,11 @@ function EndedSummary({ session }: { session: GameSession }) {
   );
 }
 
-function NotEnded({ session }: { session: GameSession }) {
+function NotEnded({ session, status }: { session: GameSession; status: RestoredGameLoad["status"] }) {
   return (
     <>
       <PageHeader title={TITLE} />
+      <GameLoadProblem status={status} />
       <Notice message={GAME_NOT_ENDED_MESSAGE} />
       <ButtonLink to={scoreboardPath(session.id)}>Back to Scoreboard</ButtonLink>
     </>
@@ -53,9 +55,13 @@ export default function GameSummaryScreen() {
 
   return (
     <>
-      {session === null && <PageHeader title={TITLE} />}
-      {session !== null && (isGameActive(session) ? <NotEnded session={session} /> : <EndedSummary session={session} />)}
-      <GameLoadProblem status={loaded.status} />
+      {session === null && (
+        <>
+          <PageHeader title={TITLE} />
+          <GameLoadProblem status={loaded.status} />
+        </>
+      )}
+      {session !== null && (isGameActive(session) ? <NotEnded session={session} status={loaded.status} /> : <EndedSummary session={session} status={loaded.status} />)}
     </>
   );
 }

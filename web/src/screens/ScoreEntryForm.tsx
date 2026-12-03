@@ -86,12 +86,12 @@ export default function ScoreEntryForm({ player, round, existingPoints, totalAft
         {(entry.failed || removal.failed) && <Alert message={SAVE_FAILED_MESSAGE} />}
       </Stack>
       {!panelOpen && (
-        <div className="mt-6 flex gap-4">
-          <Button ref={confirmButton} type="submit" className="min-h-11">
+        <div className="mt-6 flex flex-wrap gap-4">
+          <Button ref={confirmButton} type="submit" className="min-h-11 whitespace-nowrap">
             Confirm score
           </Button>
           {existingPoints !== null && (
-            <Button ref={deleteButton} variant="secondary" className="min-h-11" onClick={removal.request}>
+            <Button ref={deleteButton} variant="secondary" className="min-h-11 whitespace-nowrap" onClick={removal.request}>
               Delete Round {round} score
             </Button>
           )}
