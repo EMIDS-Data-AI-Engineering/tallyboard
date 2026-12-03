@@ -1,7 +1,7 @@
 import type { ReadableSavedGame } from "../savedGames/SavedGameCatalog";
-import { gameSummaryPath, roundSummaryPath } from "./routePaths";
+import { gameHistoryDetailPath } from "./routePaths";
 
-/** Where View History goes: the Game Summary of an ended game, else the Round Summary of the current round. */
-export function savedGameHistoryPath({ id, active, round }: Pick<ReadableSavedGame, "id" | "active" | "round">): string {
-  return active ? roundSummaryPath(id, round) : gameSummaryPath(id);
+/** Where View History goes: the read-only Game History Detail, whether the game ended or is in progress. */
+export function savedGameHistoryPath({ id }: Pick<ReadableSavedGame, "id">): string {
+  return gameHistoryDetailPath(id);
 }

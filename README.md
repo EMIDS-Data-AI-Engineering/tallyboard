@@ -192,3 +192,11 @@ Closing the page: the sync retry also runs on `pagehide`, and the backend PUT is
 Live Chromium check (headless Chromium via Playwright for Python, production build with `VITE_SYNC_API_URL` pointing at a CORS-enabled request-recording stub on another port, a seeded 3-player game with one very long name and one score): the cross-origin, preflighted `keepalive: true` PUT succeeded. Scoring a player after resuming reached the stub with the PUT, so `keepalive` stays. Note the stub was not the real FastAPI service. Layout at `/games/g1/resume`: page horizontal overflow is 0 at 1440x900, 768x1024, 375x812 and 375x500. The notice sits at 181-205px from the top at 1440x900, 171-219px at 768x1024 and 171-243px at both 375x812 and 375x500, so it is fully visible at every size.
 
 Re-check after the notice-closing change (headless Chromium via Playwright for Python against `vite preview` of the production build, seeded 2-player game, local storage only, no backend): at 1440x900, 768x1024, 375x812 and 375x500, resuming a fully scored game and pressing Start Round 2 removed the "Session restored" notice and showed the Round 2 heading. For a mid-round game the notice sits at 153-233px from the top at 1440x900 and 768x1024 and 153-293px at 375x812 and 375x500, with page horizontal overflow 0 at every size.
+
+## Game History Detail (TAL-24)
+
+`/games/:gameId/history` is a read-only, round-by-round breakdown of any saved game, reached from **View History** on Saved Games. It shows one column per player (roster order), a row per round (`Round 1`..`Round N`, ascending), and a `Final total` row for an ended game or `Total so far` plus a visible "not completed" status for a game in progress. It has no inputs, no edit links, no focus move and never saves; a game missing locally may be restored from the backup through the shared restore path.
+
+Out of scope (the approved mockup shows them): podium, charts, summary cards, print/export, previous/next game.
+
+Live Chromium check: not run in this environment (no browser available to the coder); layout at 375/768/1440px still needs a manual pass.

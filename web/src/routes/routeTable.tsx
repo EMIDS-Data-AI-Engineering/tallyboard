@@ -3,10 +3,10 @@ import { createRoutesFromElements, Route } from "react-router-dom";
 import CreateGameScreen from "../screens/CreateGameScreen";
 import AppLayout from "../layout/AppLayout";
 import AddPlayersScreen from "../screens/AddPlayersScreen";
+import GameHistoryDetailScreen from "../screens/GameHistoryDetailScreen";
 import GameSummaryScreen from "../screens/GameSummaryScreen";
 import HomeScreen from "../screens/HomeScreen";
 import NotFoundScreen from "../screens/NotFoundScreen";
-import PlaceholderScreen from "../screens/PlaceholderScreen";
 import PlayerRegistryScreen from "../screens/PlayerRegistryScreen";
 import RoundSummaryScreen from "../screens/RoundSummaryScreen";
 import SavedGamesScreen from "../screens/SavedGamesScreen";
@@ -20,10 +20,6 @@ interface ScreenRoute {
   element: ReactElement;
 }
 
-function placeholder(path: string, title: string): ScreenRoute {
-  return { path, title, element: <PlaceholderScreen title={title} /> };
-}
-
 export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.home, title: "Home", element: <HomeScreen /> },
   { path: ROUTE_PATHS.createGame, title: "Create New Game", element: <CreateGameScreen /> },
@@ -34,7 +30,7 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.roundSummary, title: "Round Summary", element: <RoundSummaryScreen /> },
   { path: ROUTE_PATHS.gameSummary, title: "Game Summary", element: <GameSummaryScreen /> },
   { path: ROUTE_PATHS.resumeGame, title: "Resume Game", element: <ScoreboardScreen resumed /> },
-  placeholder(ROUTE_PATHS.gameHistoryDetail, "Game History Detail"),
+  { path: ROUTE_PATHS.gameHistoryDetail, title: "Game History", element: <GameHistoryDetailScreen /> },
   { path: ROUTE_PATHS.playerRegistry, title: "Player Registry", element: <PlayerRegistryScreen /> },
 ];
 

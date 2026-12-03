@@ -29,6 +29,10 @@ export function resumeGamePath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.resumeGame, gameId);
 }
 
+export function gameHistoryDetailPath(gameId: string): string {
+  return fillGameId(ROUTE_PATHS.gameHistoryDetail, gameId);
+}
+
 export const PLAYER_QUERY_PARAM = "player";
 
 export const ROUND_QUERY_PARAM = "round";
