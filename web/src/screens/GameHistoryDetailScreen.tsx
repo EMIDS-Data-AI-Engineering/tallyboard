@@ -16,7 +16,7 @@ import {
 } from "./GameNotices";
 import RoundByRoundTable from "./RoundByRoundTable";
 import { createdDateLabel } from "./savedTimeLabel";
-import { useRestoredGameSession } from "./useRestoredGameSession";
+import { useRestoredGameSession, type RestoredGameLoad } from "./useRestoredGameSession";
 
 const TITLE = "Game History";
 const STATUS_CLASSES = "inline-block rounded-md bg-accent-lilac px-3 py-1 text-sm font-semibold text-text";
@@ -25,11 +25,12 @@ function StatusLabel({ session, completed }: { session: GameSession; completed: 
   return <p className={STATUS_CLASSES}>{completed ? COMPLETED_LABEL : notCompletedMessage(session.round)}</p>;
 }
 
-function History({ session, breakdown }: { session: GameSession; breakdown: RoundByRoundBreakdown }) {
+function History({ session, breakdown, status }: { session: GameSession; breakdown: RoundByRoundBreakdown; status: RestoredGameLoad["status"] }) {
   const back = backLinkFor(useLocation().search);
   return (
     <>
       <PageHeader title={TITLE} intro={historyIntro(session.name, createdDateLabel(session.createdAt))} />
+      <GameLoadProblem status={status} />
       <Stack gap="cards">
         <div>
           <StatusLabel session={session} completed={breakdown.completed} />
@@ -54,8 +55,8 @@ export default function GameHistoryDetailScreen() {
 
   return (
     <>
-      {session === null ? <PageHeader title={TITLE} /> : <History session={session} breakdown={roundByRoundBreakdown(session)} />}
-      <GameLoadProblem status={loaded.status} />
+      {session === null ? <PageHeader title={TITLE} /> : <History session={session} breakdown={roundByRoundBreakdown(session)} status={loaded.status} />}
+      {session === null && <GameLoadProblem status={loaded.status} />}
     </>
   );
 }

@@ -7,7 +7,7 @@ export default function AppLayout() {
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <AppHeader />
-      <div className="mx-auto flex w-full max-w-content flex-1 flex-col px-4 pb-8 pt-8 sm:px-6">
+      <div className="mx-auto flex w-full max-w-content flex-1 flex-col px-4 pt-8 sm:px-6">
         <main id={MAIN_CONTENT_ID} className="flex-1 outline-none" tabIndex={-1}>
           <Outlet />
         </main>
