@@ -5,8 +5,11 @@ export interface BackLink {
   to: string;
 }
 
-const BACK_TO_GAME_HISTORY: BackLink = { label: "Back to Game History", to: ROUTE_PATHS.gameHistory };
-const BACK_TO_SAVED_GAMES: BackLink = { label: "Back to Saved Games", to: ROUTE_PATHS.savedGames };
+export const BACK_TO_GAME_HISTORY_LABEL = "Back to Game History";
+export const BACK_TO_SAVED_GAMES_LABEL = "Back to Saved Games";
+
+const BACK_TO_GAME_HISTORY: BackLink = { label: BACK_TO_GAME_HISTORY_LABEL, to: ROUTE_PATHS.gameHistory };
+const BACK_TO_SAVED_GAMES: BackLink = { label: BACK_TO_SAVED_GAMES_LABEL, to: ROUTE_PATHS.savedGames };
 
 /** Where the detail view's Back link goes: Game History when opened from it, otherwise Saved Games. */
 export function backLinkFor(search: string): BackLink {
