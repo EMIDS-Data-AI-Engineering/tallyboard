@@ -66,3 +66,21 @@ export const resumeRoundPartialMessage = (round: number, players: readonly strin
   `Session restored. Round ${round}: ${players.join(", ")} still to score.`;
 
 export const RESUME_NOT_STARTED_MESSAGE = "Session restored. Round 1 has not started.";
+
+export const COMPLETED_LABEL = "Completed";
+export const FINAL_TOTAL_LABEL = "Final total";
+export const TOTAL_SO_FAR_LABEL = "Total so far";
+export const NO_SCORES_MESSAGE = "No scores were entered.";
+export const BACK_TO_SAVED_GAMES_LABEL = "Back to Saved Games";
+export const HISTORY_ROUND_COLUMN_LABEL = "Round";
+
+export const notCompletedMessage = (round: number): string =>
+  `This game was not completed. It is still in progress (Round ${round}).`;
+
+export const historyIntro = (gameName: string, dateLabel: string): string => `${gameName} · ${dateLabel}`;
+
+export const historyTableCaption = (gameName: string): string => `Round-by-round scores for ${gameName}`;
+
+export const historyRoundLabel = (round: number): string => `Round ${round}`;
+
+export const HISTORY_REGION_LABEL = "Round-by-round scores";

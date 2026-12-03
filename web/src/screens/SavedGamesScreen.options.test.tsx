@@ -27,15 +27,15 @@ describe("SavedGamesScreen options", () => {
     expect(nameButton("Friday Rummy").getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("group", { name: "Friday Rummy" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe("/games/game-a/resume");
-    expect(screen.getByRole("link", { name: "View History" }).getAttribute("href")).toBe("/games/game-a/rounds/3");
+    expect(screen.getByRole("link", { name: "View History" }).getAttribute("href")).toBe("/games/game-a/history");
   });
 
-  it("AC4 View History of an ended game goes to its Game Summary", async () => {
+  it("AC4 View History of an ended game goes to its Game History Detail", async () => {
     await openWithAutoSave("/games", { seed: [ended] });
 
     pressName("Old Final");
 
-    expect(screen.getByRole("link", { name: "View History" }).getAttribute("href")).toBe("/games/game-b/summary");
+    expect(screen.getByRole("link", { name: "View History" }).getAttribute("href")).toBe("/games/game-b/history");
   });
 
   it("AC4 pressing the name again hides the options", async () => {

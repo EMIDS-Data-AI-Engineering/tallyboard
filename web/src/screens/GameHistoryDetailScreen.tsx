@@ -1,0 +1,61 @@
+import { useParams } from "react-router-dom";
+import { ButtonLink } from "../components/ButtonLink";
+import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
+import { Stack } from "../components/Stack";
+import type { GameSession } from "../games/GameSession";
+import { useGameSetup } from "../games/GameSetupContext";
+import { roundByRoundBreakdown, type RoundByRoundBreakdown } from "../games/roundByRoundBreakdown";
+import PageHeader from "../layout/PageHeader";
+import { ROUTE_PATHS } from "../routes/routePaths";
+import {
+  BACK_TO_SAVED_GAMES_LABEL,
+  COMPLETED_LABEL,
+  GameLoadProblem,
+  NO_SCORES_MESSAGE,
+  historyIntro,
+  notCompletedMessage,
+} from "./GameNotices";
+import RoundByRoundTable from "./RoundByRoundTable";
+import { createdDateLabel } from "./savedTimeLabel";
+import { useRestoredGameSession } from "./useRestoredGameSession";
+
+const TITLE = "Game History";
+const STATUS_CLASSES = "inline-block rounded-md bg-accent-lilac px-3 py-1 text-sm font-semibold text-text";
+
+function StatusLabel({ session, completed }: { session: GameSession; completed: boolean }) {
+  return <p className={STATUS_CLASSES}>{completed ? COMPLETED_LABEL : notCompletedMessage(session.round)}</p>;
+}
+
+function History({ session, breakdown }: { session: GameSession; breakdown: RoundByRoundBreakdown }) {
+  return (
+    <>
+      <PageHeader title={TITLE} intro={historyIntro(session.name, createdDateLabel(session.createdAt))} />
+      <Stack gap="cards">
+        <div>
+          <StatusLabel session={session} completed={breakdown.completed} />
+        </div>
+        <div className={CARD_SURFACE_CLASSES}>
+          <RoundByRoundTable gameName={session.name} breakdown={breakdown} />
+          {!breakdown.anyScoreEntered && <p className="mt-4 text-text-muted">{NO_SCORES_MESSAGE}</p>}
+        </div>
+        <div>
+          <ButtonLink variant="secondary" to={ROUTE_PATHS.savedGames}>{BACK_TO_SAVED_GAMES_LABEL}</ButtonLink>
+        </div>
+      </Stack>
+    </>
+  );
+}
+
+export default function GameHistoryDetailScreen() {
+  const { gameId = "" } = useParams();
+  const { store, backup } = useGameSetup();
+  const loaded = useRestoredGameSession(store, backup, gameId);
+  const session = loaded.status === "found" || loaded.status === "restored" ? loaded.session : null;
+
+  return (
+    <>
+      {session === null ? <PageHeader title={TITLE} /> : <History session={session} breakdown={roundByRoundBreakdown(session)} />}
+      <GameLoadProblem status={loaded.status} />
+    </>
+  );
+}
