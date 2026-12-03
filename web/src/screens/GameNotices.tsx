@@ -17,6 +17,15 @@ export const BACKUP_UNAVAILABLE_MESSAGE = "The game could not be loaded and no u
 export const SAVED_GAME_UNREADABLE_MESSAGE = "This saved game could not be read.";
 export const SAVED_GAMES_UNREADABLE_MESSAGE = "Saved games could not be listed. Check that browser storage is available and try again.";
 export const NO_SAVED_GAMES_MESSAGE = "No saved games yet.";
+export const CREATE_NEW_GAME_LABEL = "Create New Game";
+export const RESUME_LABEL = "Resume";
+export const VIEW_HISTORY_LABEL = "View History";
+
+const countLabel = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+export const playerCountLabel = (count: number): string => countLabel(count, "player");
+
+export const roundCountLabel = (count: number): string => countLabel(count, "round");
 
 export const resultsSavedMessage = (gameName: string): string =>
   `${gameName} is saved on this device. You can find it under Saved Games.`;

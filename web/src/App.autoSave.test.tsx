@@ -28,7 +28,8 @@ describe("App auto-save across a closed tab", () => {
     firstTab.unmount();
 
     await openTab("/games");
-    fireEvent.click(screen.getByRole("link", { name: /Friday Rummy/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Friday Rummy/ }));
+    fireEvent.click(screen.getByRole("link", { name: "Resume" }));
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem(GAME_KEY) as string).scores).toHaveLength(2);
