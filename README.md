@@ -208,3 +208,14 @@ Live Chromium check: headless Chromium (Playwright for Python) against `vite pre
 Out of scope: podium, charts, summary cards, export, previous/next game.
 
 Live Chromium check: headless Chromium (Playwright for Python) against `vite preview` of the production build, at 1440x900, 768x1024, 375x812 and 375x500. Seeded storage: seven stored games (four completed, one with a very long name; two in progress; one unreadable), then two completed games, then none completed. Home shows the Game History button at every size. With seven stored games `/history` lists the four completed ones newest first with names and totals ("Sofia: 5", "Jane Doe: 3") and none of the in-progress or unreadable ones; with two it lists two; with none it shows the empty notice. Page horizontal overflow is 0 in every case. The first entry's View details link is 44px high, at 334-378px from the top at 1440x900 and 768x1024 and 350-394px at 375x812 and 375x500, so it is inside the viewport at every size. View details opens the detail view, whose "Back to Game History" link (44px high) returns to `/history`. Browser storage is unchanged after browsing and opening a detail view. No layout defect was found.
+
+## Scoreboard performance (TAL-29)
+
+The Scoreboard already worked from local state, so this story is mostly proof.
+
+- **AC1:** `ScoreboardContent` computes the standings once per render and shares them between the standings grid and the undo-notice total. A confirm or undo costs one standings pass. Tests check the total is in the DOM straight after confirm and undo, and that the median of five runs on a 12-player, 20-round game is under 200 ms (happy-dom).
+- **AC2:** Tests run confirm, undo and delete against a backend whose put and get never resolve. Opening a locally stored game makes no backend read.
+- **AC3:** No route uses `lazy()` or `Suspense`. Tests check that every route renders its heading with no progress bar, `aria-busy` or "Loading" text, including Scoreboard to Score Entry to Scoreboard. Out of scope: the brief notice shown while the backend restores a game that has no local copy.
+- **AC4:** The synchronous `localStorage` write is kept, so "Saved" stays truthful and a failed local write is still refused inline. A test checks the write of a 12-player, 20-round game has a median under one 16 ms frame. Sync and retry work stays asynchronous and starts after the local write.
+
+Not measured: no throttled headless Chromium run was done and no real mobile device was measured. The timings above are happy-dom proxies only.
