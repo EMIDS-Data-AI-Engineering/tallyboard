@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Stack } from "../components/Stack";
@@ -144,8 +144,7 @@ function playerTotal(standings: PlayerStanding[], player: string): number {
   return standings.find((standing) => standing.player === player)?.total ?? 0;
 }
 
-// Memoised so a parent re-render does not recompute the standings.
-const ScoreboardContent = memo(function ScoreboardContent({
+function ScoreboardContent({
   initial,
   gameId,
   resumed,
@@ -217,7 +216,7 @@ const ScoreboardContent = memo(function ScoreboardContent({
       <ScoreboardActions session={session} onReset={resetSession} />
     </Stack>
   );
-});
+}
 
 export default function ScoreboardScreen({ resumed = false }: { resumed?: boolean }) {
   const { gameId = "" } = useParams();
