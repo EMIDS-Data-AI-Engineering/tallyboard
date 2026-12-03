@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Stack } from "../components/Stack";
@@ -21,7 +21,8 @@ import ScoreboardActions from "./ScoreboardActions";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import RoundScoresTable from "./RoundScoresTable";
-import UndoNotice from "./UndoNotice";
+import LiveRegion from "./LiveRegion";
+import UndoNotice, { undoAnnouncement } from "./UndoNotice";
 import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import RenamePlayerForm from "./RenamePlayerForm";
@@ -143,14 +144,17 @@ function playerTotal(standings: PlayerStanding[], player: string): number {
   return standings.find((standing) => standing.player === player)?.total ?? 0;
 }
 
-function ScoreboardContent({
+// Memoised so announcing a message (which re-renders the screen) does not recompute the standings.
+const ScoreboardContent = memo(function ScoreboardContent({
   initial,
   gameId,
   resumed,
+  onAnnounce,
 }: {
   initial: GameSession;
   gameId: string;
   resumed: boolean;
+  onAnnounce: (message: string | null) => void;
 }) {
   const [session, setSession] = useState(initial);
   const [arrivalPoint] = useState(() => resumePoint(initial));
@@ -182,11 +186,12 @@ function ScoreboardContent({
       onSessionChange={changeSession}
     />
   );
+  const undoTotal = notice ? playerTotal(standings, notice.change.player) : 0;
   const undoNotice = notice && (
     <UndoNotice
       key="undo-notice"
       notice={notice}
-      total={playerTotal(standings, notice.change.player)}
+      total={undoTotal}
       failed={failed}
       savedAt={savedStatus?.kind === "saved" ? savedStatus.at : undefined}
       onUndo={undo}
@@ -194,6 +199,8 @@ function ScoreboardContent({
     />
   );
   const roundFirst = hasGameStarted(session);
+  const undoAnnouncementText = notice && undoAnnouncement(notice, undoTotal);
+  useEffect(() => onAnnounce(undoAnnouncementText), [undoAnnouncementText]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Stack gap="cards">
       <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
@@ -212,19 +219,21 @@ function ScoreboardContent({
       <ScoreboardActions session={session} onReset={resetSession} />
     </Stack>
   );
-}
+});
 
 export default function ScoreboardScreen({ resumed = false }: { resumed?: boolean }) {
   const { gameId = "" } = useParams();
   const { store, backup } = useGameSetup();
   const loaded = useRestoredGameSession(store, backup, gameId);
   const session = loaded.status === "found" || loaded.status === "restored" ? loaded.session : null;
+  const [announcement, setAnnouncement] = useState<string | null>(null);
 
   return (
     <>
+      <LiveRegion message={announcement} />
       <PageHeader title="Scoreboard" />
       <GameLoadProblem status={loaded.status} />
-      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} />}
+      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} onAnnounce={setAnnouncement} />}
     </>
   );
 }

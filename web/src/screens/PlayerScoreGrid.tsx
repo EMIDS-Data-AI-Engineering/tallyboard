@@ -43,6 +43,15 @@ function EntryLink({ standing, href, isLeader }: { standing: PlayerStanding; hre
   );
 }
 
+function StandingGroup({ standing, isLeader }: { standing: PlayerStanding; isLeader: boolean }): ReactNode {
+  const leaderSuffix = isLeader ? ", leader" : "";
+  return (
+    <div role="group" aria-label={`${standing.player}, total ${standing.total}${leaderSuffix}`}>
+      <StandingContent {...standing} isLeader={isLeader} />
+    </div>
+  );
+}
+
 export default function PlayerScoreGrid({ standings, entryHref, renderDetail, leaders = [] }: PlayerScoreGridProps) {
   return (
     <Grid columns="fill">
@@ -53,7 +62,7 @@ export default function PlayerScoreGrid({ standings, entryHref, renderDetail, le
             {entryHref ? (
               <EntryLink standing={standing} href={entryHref(standing.player)} isLeader={isLeader} />
             ) : (
-              <StandingContent {...standing} isLeader={isLeader} />
+              <StandingGroup standing={standing} isLeader={isLeader} />
             )}
             {renderDetail && <> {renderDetail(standing.player)}</>}
           </Card>

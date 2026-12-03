@@ -57,6 +57,7 @@ describe("Resume: the restored Scoreboard (AC1)", () => {
     await openWithAutoSave(resumeUrl, { backend });
 
     await waitFor(() => expect(totalLink("Sofia", 3)).toBeTruthy());
+    await waitFor(() => expect(queryResumeNotice()).toBeTruthy());
     expect(resumeNotice().textContent).toMatch(/Round 1: Jane Doe still to score/);
   });
 
@@ -66,7 +67,7 @@ describe("Resume: the restored Scoreboard (AC1)", () => {
     await openWithAutoSave(resumeUrl, { backend });
 
     await waitFor(() => expect(screen.getByText(/Restored from the backup copy/)).toBeTruthy());
-    expect(resumeNotice()).toBeTruthy();
+    await waitFor(() => expect(queryResumeNotice()).toBeTruthy());
     expect(screen.getByText(/Restored from the backup copy/)).not.toBe(resumeNotice());
   });
 

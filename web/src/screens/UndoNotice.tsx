@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { Button } from "../components/Button";
 import type { ScoreChange } from "../games/ScoreChange";
 import { autoSavedMessage } from "./GameNotices";
+import { ROUND_HEADING_ID } from "./RoundProgress";
 import { useUndoWindow } from "./useUndoWindow";
 
 export type UndoNoticeState = { kind: "saved" | "undone"; change: ScoreChange };
@@ -28,7 +29,13 @@ function undoneMessage({ player, round, previous }: ScoreChange, total: number):
   return `Undone. ${player}'s Round ${round} score ${outcome}. Total ${total}.`;
 }
 
-/** A polite live region telling the scorekeeper what was saved, with an Undo while the window is open. */
+/** What the screen reader announces for this notice; spoken by the screen's LiveRegion. */
+export function undoAnnouncement({ kind, change }: UndoNoticeState, total: number): string {
+  return kind === "saved" ? savedMessage(change, total) : undoneMessage(change, total);
+}
+
+/** Visible box telling the scorekeeper what was saved, with an Undo while the window is open. Escape dismisses it. */
+
 export default function UndoNotice({ notice, total, failed, savedAt, onUndo, onExpire }: UndoNoticeProps) {
   const { change } = notice;
   const saved = notice.kind === "saved";
@@ -40,16 +47,21 @@ export default function UndoNotice({ notice, total, failed, savedAt, onUndo, onE
     if (!saved) noticeRef.current?.focus();
   }, [saved]);
 
+  function dismissOnEscape(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape") return;
+    onExpire();
+    document.getElementById(ROUND_HEADING_ID)?.focus();
+  }
+
   return (
     <div
       ref={noticeRef}
       tabIndex={-1}
-      role="status"
-      aria-live="polite"
+      onKeyDown={dismissOnEscape}
       {...windowHandlers}
       className="rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <p className="font-medium">{saved ? savedMessage(change, total) : undoneMessage(change, total)}</p>
+      <p className="font-medium">{undoAnnouncement(notice, total)}</p>
       {savedAt && <p className="mt-1 text-sm text-text">{autoSavedMessage(savedAt)}</p>}
       {saved && (
         <Button

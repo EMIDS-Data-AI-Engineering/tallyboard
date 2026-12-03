@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
 import { createScriptedRemote } from "../../tests/support/failingStores";
 import { scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -15,7 +16,7 @@ describe("Scoreboard restore from the backup copy", () => {
     const backend = createScriptedRemote({ [GAME_KEY]: backedUp });
     const { local } = await openWithAutoSave(scoreboardUrl, { backend, raw: { [GAME_KEY]: "{broken" } });
 
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/restored from the backup copy/i));
+    await waitFor(() => expect(visibleStatus().textContent).toMatch(/restored from the backup copy/i));
     expect(screen.getAllByText("42").length).toBeGreaterThan(0);
     expect(local.read(GAME_KEY)).toEqual(backedUp);
   });
@@ -23,7 +24,7 @@ describe("Scoreboard restore from the backup copy", () => {
   it("a missing local copy is restored from the backend", async () => {
     await openWithAutoSave(scoreboardUrl, { backend: createScriptedRemote({ [GAME_KEY]: backedUp }) });
 
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/restored from the backup copy/i));
+    await waitFor(() => expect(visibleStatus().textContent).toMatch(/restored from the backup copy/i));
   });
 
   it("with no usable backup the local copy stays untouched and a warning shows", async () => {

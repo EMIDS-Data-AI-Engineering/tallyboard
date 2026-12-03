@@ -25,7 +25,7 @@ describe("Scoreboard total after a confirmed score", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();
-    expect(screen.getByText(new RegExp(`Total ${TOTAL_AFTER_CONFIRM}\\.`))).toBeTruthy();
+    expect(screen.getAllByText(new RegExp(`Total ${TOTAL_AFTER_CONFIRM}\\.`))).toHaveLength(2);
   });
 
   it("AC1 restores the previous total straight after undo", async () => {

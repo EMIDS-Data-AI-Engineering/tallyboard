@@ -3,6 +3,7 @@ import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
 import { confirmPoints, scoreEntryUrl, scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { visibleNoticeBox, visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -12,7 +13,7 @@ describe("Scoreboard auto-save status", () => {
 
     confirmPoints(10);
 
-    const status = screen.getByRole("status");
+    const status = visibleNoticeBox(/Saved Sofia's Round 1 score/);
     expect(status.textContent).toMatch(/Saved\s+09:07/);
     const heading = screen.getByRole("heading", { level: 1, name: "Scoreboard" });
     expect(heading.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -33,6 +34,6 @@ describe("Scoreboard auto-save status", () => {
       prepareBoard: (board) => board.record("game-1", { kind: "saved", at: new Date() }),
     });
 
-    expect(screen.getByRole("status").contains(document.activeElement)).toBe(false);
+    expect(visibleStatus().contains(document.activeElement)).toBe(false);
   });
 });

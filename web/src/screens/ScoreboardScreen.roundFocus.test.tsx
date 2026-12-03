@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LocalStore } from "../persistence/ports";
 import { openGameAt, scoreboardUrl, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { queryVisibleStatus, visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -13,7 +14,7 @@ const ROUND_ONE_FULLY_SCORED: SeedScore[] = [
 
 const roundHeading = () => screen.getByRole("heading", { level: 2, name: /^Round \d+$/ });
 const rosterHeading = () => screen.getByRole("heading", { level: 2, name: "Confirmed players" });
-const prompt = () => screen.getByRole("status");
+const prompt = () => visibleStatus();
 const isBefore = (first: HTMLElement, second: HTMLElement) =>
   Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
@@ -84,7 +85,7 @@ describe("Scoreboard round prompt focus", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Not now" }));
 
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(queryVisibleStatus()).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next Round" }));
   });
 

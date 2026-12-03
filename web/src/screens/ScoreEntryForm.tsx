@@ -51,6 +51,16 @@ export default function ScoreEntryForm({ player, round, existingPoints, totalAft
     entry.cancelPending();
   }
 
+  function confirmOverwrite() {
+    returnToConfirm();
+    entry.confirmPending();
+  }
+
+  function confirmDelete() {
+    returnToDelete();
+    removal.confirm();
+  }
+
   function cancelDelete() {
     returnToDelete();
     removal.close();
@@ -100,14 +110,14 @@ export default function ScoreEntryForm({ player, round, existingPoints, totalAft
       {entry.pending !== null && existingPoints !== null && (
         <OverwritePanel
           details={{ player, round, oldPoints: existingPoints, newPoints: entry.pending, totalAfter: totalAfter(entry.pending) }}
-          onConfirm={entry.confirmPending}
+          onConfirm={confirmOverwrite}
           onCancel={cancelOverwrite}
         />
       )}
       {removal.open && existingPoints !== null && (
         <DeletePanel
           details={{ player, round, oldPoints: existingPoints, totalAfter: totalAfterDelete }}
-          onConfirm={removal.confirm}
+          onConfirm={confirmDelete}
           onCancel={cancelDelete}
         />
       )}
