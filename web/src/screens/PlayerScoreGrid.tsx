@@ -5,7 +5,6 @@ import { Grid } from "../components/Grid";
 import { FOCUS_RING_CLASSES } from "../components/focusRing";
 import type { PlayerStanding } from "../games/playerStandings";
 
-const WIDE_SCREEN_COLUMNS = 3;
 const LEADER_BADGE_CLASSES = "inline-block rounded-full bg-accent-lilac px-2 py-0.5 text-xs font-bold text-text";
 
 interface PlayerScoreGridProps {
@@ -46,7 +45,7 @@ function EntryLink({ standing, href, isLeader }: { standing: PlayerStanding; hre
 
 export default function PlayerScoreGrid({ standings, entryHref, renderDetail, leaders = [] }: PlayerScoreGridProps) {
   return (
-    <Grid columns={WIDE_SCREEN_COLUMNS}>
+    <Grid columns="fill">
       {standings.map((standing) => {
         const isLeader = leaders.includes(standing.player);
         return (
