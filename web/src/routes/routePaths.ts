@@ -2,6 +2,7 @@ export const ROUTE_PATHS = Object.freeze({
   home: "/",
   createGame: "/games/new",
   savedGames: "/games",
+  gameHistory: "/history",
   scoreboard: "/games/:gameId",
   addPlayers: "/games/:gameId/players",
   scoreEntry: "/games/:gameId/score",
@@ -59,3 +60,7 @@ export function roundSummaryPath(gameId: string, round: number): string {
 export function summaryEditPath(gameId: string, player: string, round: number): string {
   return `${scoreEntryPath(gameId, player, round)}&${RETURN_QUERY_PARAM}=${SUMMARY_RETURN}`;
 }
+
+export const HISTORY_ORIGIN_QUERY_PARAM = "from";
+
+export const HISTORY_ORIGIN = "history";

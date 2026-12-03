@@ -71,7 +71,6 @@ export const COMPLETED_LABEL = "Completed";
 export const FINAL_TOTAL_LABEL = "Final total";
 export const TOTAL_SO_FAR_LABEL = "Total so far";
 export const NO_SCORES_MESSAGE = "No scores were entered.";
-export const BACK_TO_SAVED_GAMES_LABEL = "Back to Saved Games";
 export const HISTORY_ROUND_COLUMN_LABEL = "Round";
 
 export const notCompletedMessage = (round: number): string =>
@@ -84,3 +83,12 @@ export const historyTableCaption = (gameName: string): string => `Round-by-round
 export const historyRoundLabel = (round: number): string => `Round ${round}`;
 
 export const HISTORY_REGION_LABEL = "Round-by-round scores";
+
+export const GAME_HISTORY_TITLE = "Game History";
+export const GAME_HISTORY_INTRO = `Completed games, newest first. Up to ${SAVED_GAME_LIMIT} are kept.`;
+export const NO_COMPLETED_GAMES_MESSAGE = "No completed games yet.";
+export const VIEW_DETAILS_LABEL = "View details";
+export const GAME_HISTORY_ACTION_LABEL = "Game History";
+export const PLAYER_TOTALS_LABEL = "Final totals";
+
+export const playerTotalLabel = (player: string, total: number): string => `${player}: ${total}`;

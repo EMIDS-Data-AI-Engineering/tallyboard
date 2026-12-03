@@ -4,6 +4,7 @@ import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import PageHeader from "../layout/PageHeader";
 import { ROUTE_PATHS } from "../routes/routePaths";
 import { useSavedGameCatalog } from "../savedGames/SavedGameCatalogContext";
+import { GAME_HISTORY_ACTION_LABEL } from "./GameNotices";
 import { savedGamesNotice } from "./savedGamesNotice";
 
 const SAVED_GAMES_NOTICE_ID = "saved-games-notice";
@@ -26,6 +27,9 @@ export default function HomeScreen() {
             onClick={() => navigate(ROUTE_PATHS.savedGames)}
           >
             View Saved Games
+          </Button>
+          <Button variant="secondary" onClick={() => navigate(ROUTE_PATHS.gameHistory)}>
+            {GAME_HISTORY_ACTION_LABEL}
           </Button>
         </div>
         {notice && (

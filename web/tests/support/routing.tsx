@@ -35,6 +35,7 @@ export const SCREEN_EXPECTATIONS: ReadonlyArray<readonly [string, string]> = [
   ["Game Summary", `/games/${SAMPLE_GAME_ID}/summary`],
   ["Scoreboard", `/games/${SAMPLE_GAME_ID}/resume`],
   ["Game History", `/games/${SAMPLE_GAME_ID}/history`],
+  ["Game History", "/history"],
   ["Player Registry", "/players"],
 ];
 
