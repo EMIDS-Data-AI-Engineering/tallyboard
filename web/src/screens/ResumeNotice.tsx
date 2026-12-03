@@ -1,6 +1,6 @@
 import { Button } from "../components/Button";
 import type { ResumePoint } from "../games/resumePoint";
-import LiveRegion from "./LiveRegion";
+import { Announce } from "../layout/Announcer";
 import {
   DISMISS_LABEL,
   RESUME_NOT_STARTED_MESSAGE,
@@ -25,7 +25,7 @@ export default function ResumeNotice({ point, onDismiss }: ResumeNoticeProps) {
   if (message === null) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border-2 border-secondary bg-accent-lilac p-4 text-text">
-      <LiveRegion message={message} />
+      <Announce message={message} />
       <p>{message}</p>
       <Button variant="secondary" className="min-h-11" onClick={onDismiss}>
         {DISMISS_LABEL}

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PersistenceError } from "../persistence/persistenceError";
 import type { LocalStore } from "../persistence/ports";
@@ -39,6 +39,6 @@ describe("Player Registry storage failures", () => {
     submitName("Sofia");
 
     expect(screen.getByRole("alert").textContent).toContain("could not be saved");
-    expect(screen.getByRole("status").textContent).toBe("");
+    expect(within(screen.getByRole("main")).getByRole("status").textContent).toBe("");
   });
 });

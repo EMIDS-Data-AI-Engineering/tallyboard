@@ -21,7 +21,7 @@ import ScoreboardActions from "./ScoreboardActions";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import RoundScoresTable from "./RoundScoresTable";
-import LiveRegion from "./LiveRegion";
+import { Announce } from "../layout/Announcer";
 import UndoNotice, { undoAnnouncement } from "./UndoNotice";
 import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
@@ -144,17 +144,15 @@ function playerTotal(standings: PlayerStanding[], player: string): number {
   return standings.find((standing) => standing.player === player)?.total ?? 0;
 }
 
-// Memoised so announcing a message (which re-renders the screen) does not recompute the standings.
+// Memoised so a parent re-render does not recompute the standings.
 const ScoreboardContent = memo(function ScoreboardContent({
   initial,
   gameId,
   resumed,
-  onAnnounce,
 }: {
   initial: GameSession;
   gameId: string;
   resumed: boolean;
-  onAnnounce: (message: string | null) => void;
 }) {
   const [session, setSession] = useState(initial);
   const [arrivalPoint] = useState(() => resumePoint(initial));
@@ -200,9 +198,9 @@ const ScoreboardContent = memo(function ScoreboardContent({
   );
   const roundFirst = hasGameStarted(session);
   const undoAnnouncementText = notice && undoAnnouncement(notice, undoTotal);
-  useEffect(() => onAnnounce(undoAnnouncementText), [undoAnnouncementText]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Stack gap="cards">
+      <Announce message={undoAnnouncementText} />
       <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
       {noticeOpen && session === initial && <ResumeNotice point={arrivalPoint} onDismiss={dismissResumeNotice} />}
       {roundFirst && roundProgress}
@@ -226,14 +224,12 @@ export default function ScoreboardScreen({ resumed = false }: { resumed?: boolea
   const { store, backup } = useGameSetup();
   const loaded = useRestoredGameSession(store, backup, gameId);
   const session = loaded.status === "found" || loaded.status === "restored" ? loaded.session : null;
-  const [announcement, setAnnouncement] = useState<string | null>(null);
 
   return (
     <>
-      <LiveRegion message={announcement} />
       <PageHeader title="Scoreboard" />
       <GameLoadProblem status={loaded.status} />
-      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} onAnnounce={setAnnouncement} />}
+      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} />}
     </>
   );
 }

@@ -111,7 +111,7 @@ describe("Player Registry list", () => {
     submitName("Player One");
 
     expect(listedNames()).toEqual(["Player One"]);
-    expect((await screen.findByRole("status")).textContent).toMatch(/added/i);
+    expect((await within(screen.getByRole("main")).findByRole("status")).textContent).toMatch(/added/i);
   });
 
   it("clears the input after a name is added", async () => {
@@ -141,7 +141,7 @@ describe("Player Registry list", () => {
     submitName("sofia");
 
     expect(listedNames()).toEqual(["Sofia"]);
-    expect((await screen.findByRole("status")).textContent).toMatch(/already saved/i);
+    expect((await within(screen.getByRole("main")).findByRole("status")).textContent).toMatch(/already saved/i);
   });
 
   it("refuses a blank submission with an alert and adds nothing", async () => {
