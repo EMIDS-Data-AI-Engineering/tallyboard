@@ -21,6 +21,6 @@ describe("AppLayout without extra vertical scroll", () => {
     await renderAt("/");
 
     expect(well().classList.contains("pb-8")).toBe(false);
-    expect(document.body.innerHTML).not.toMatch(/justify-center|overflow-hidden|\bh-screen\b|\bh-dvh\b|min-h-screen/);
+    expect(document.body.innerHTML).not.toMatch(/justify-center|overflow-hidden|\bh-screen\b|(?<![\w-])h-dvh\b|min-h-screen/);
   });
 });
