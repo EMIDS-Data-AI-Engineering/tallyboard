@@ -209,6 +209,21 @@ Out of scope: podium, charts, summary cards, export, previous/next game.
 
 Live Chromium check: headless Chromium (Playwright for Python) against `vite preview` of the production build, at 1440x900, 768x1024, 375x812 and 375x500. Seeded storage: seven stored games (four completed, one with a very long name; two in progress; one unreadable), then two completed games, then none completed. Home shows the Game History button at every size. With seven stored games `/history` lists the four completed ones newest first with names and totals ("Sofia: 5", "Jane Doe: 3") and none of the in-progress or unreadable ones; with two it lists two; with none it shows the empty notice. Page horizontal overflow is 0 in every case. The first entry's View details link is 44px high, at 334-378px from the top at 1440x900 and 768x1024 and 350-394px at 375x812 and 375x500, so it is inside the viewport at every size. View details opens the detail view, whose "Back to Game History" link (44px high) returns to `/history`. Browser storage is unchanged after browsing and opening a detail view. No layout defect was found.
 
+## Responsive layout (TAL-27)
+
+- The Scoreboard grid uses `Grid columns="fill"`: `repeat(auto-fill, minmax(min(100%, 15rem), 1fr))`, so cards are never narrower than 15rem and a single column never overflows at 320px.
+- The header row wraps (`flex-wrap gap-3`); the content well stays capped at `max-w-content` and centred.
+- Score Entry actions wrap and keep their labels on one line; the "Restored from the backup copy." notice sits directly under the page heading.
+- Round Summary: a player name is `min-w-0 break-words` so a very long unbreakable name wraps instead of pushing the page wider (found by the live check: 62px of horizontal overflow at 320px).
+
+Live Chromium check: headless Chromium (Playwright for Python, `/opt/ms-playwright`) against `vite preview` of the production build with a request stub for the backup copy. Seeded: a 12-player game with 3 scored rounds and one 69-character name, a completed game, and a completed game that exists only in the backup (restored). 15 routes (Home, Create Game, Saved Games, Game History, Player Registry, Scoreboard, Resume, Add Players, Score Entry, Round Summary, Game Summary, Game History detail, restored detail, restored Game Summary, not found) at 320x568, 480x800, 375x812, 375x500, 768x1024, 1024x768, 1280x800, 1440x900, 667x375 and 844x390.
+
+- Page horizontal overflow is 0 and no link or button lies outside the viewport (the off-screen skip link is excluded by design) on every screen at every size, after the Round Summary fix above.
+- Page height equals the viewport height on every short-content screen (Home, Create Game, not found) at every size: the extra 24px is gone, so removing `pb-8` was its source. Longer screens scroll.
+- Scoreboard card grid (columns / narrowest card): 320x568 1 / 288px; 480x800 1 / 448px; 375x812 and 375x500 1 / 343px; 768x1024 2 / 352px; 1024x768 3 / 315px; 1280x800 and 1440x900 4 / 276px; 667x375 2 / 302px; 844x390 3 / 255px. Every card is at least 15rem (240px).
+- Score Entry "Delete Round 3 score" button is 44px high (one line) at every size.
+- The "Restored from the backup copy." notice starts 181px from the top on the Game History detail and Game Summary at every size, inside the first viewport (shortest is 375px high).
+
 ## Scoreboard performance (TAL-29)
 
 The Scoreboard updates from local state only. Confirming a score writes the game to localStorage synchronously, then the backend sync and retry run in the background without being awaited. No route uses `lazy()` or `<Suspense>`, so no screen transition shows a loading gate.
