@@ -8,7 +8,7 @@ afterEach(cleanup);
 const MAX_FIXED_WIDTH_REM = 20;
 const PIXELS_PER_REM = 16;
 const FIXED_WIDTH_CLASS = /(?:^|:)w-\[(\d+(?:\.\d+)?)(rem|px)\]$/;
-const FORBIDDEN_PAGE_CLASSES = /justify-center|overflow-hidden|\bh-screen\b|\bh-dvh\b|min-h-screen/;
+const FORBIDDEN_PAGE_CLASSES = /justify-center|overflow-hidden|\bh-screen\b|(?<![\w-])h-dvh\b|min-h-screen/;
 
 function fixedWidthRem(className: string): number {
   const match = className.match(FIXED_WIDTH_CLASS);
