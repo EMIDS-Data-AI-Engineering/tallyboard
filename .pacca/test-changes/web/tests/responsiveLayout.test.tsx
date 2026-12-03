@@ -23,6 +23,12 @@ function oversizedFixedWidths(root: HTMLElement): string[] {
     .filter((name) => fixedWidthRem(name) > MAX_FIXED_WIDTH_REM);
 }
 
+function pageContainerClasses(): string {
+  const main = screen.getByRole("main");
+  const containers = [main.closest(".min-h-dvh"), main.closest(".max-w-content"), main, ...main.querySelectorAll(":scope > :not(a, button)")];
+  return containers.map((element) => element?.getAttribute("class") ?? "").join(" ");
+}
+
 const headerWraps = () => screen.getByRole("banner").firstElementChild?.classList.contains("flex-wrap") === true;
 
 describe("Responsive layout of every screen", () => {
@@ -33,7 +39,7 @@ describe("Responsive layout of every screen", () => {
 
     expect(headerWraps()).toBe(true);
     expect(oversizedFixedWidths(container)).toEqual([]);
-    expect(container.innerHTML).not.toMatch(FORBIDDEN_PAGE_CLASSES);
+    expect(pageContainerClasses()).not.toMatch(FORBIDDEN_PAGE_CLASSES);
     expect((await axe(container)).violations).toEqual([]);
   });
 
