@@ -9,7 +9,7 @@ import { withRoster, type GameSession } from "../games/GameSession";
 import { isGameActive } from "../games/completeGame";
 import { hasGameStarted } from "../games/hasGameStarted";
 import { leadingPlayers } from "../games/leadingPlayers";
-import { playerStandings } from "../games/playerStandings";
+import { playerStandings, type PlayerStanding } from "../games/playerStandings";
 import { useGameSetup } from "../games/GameSetupContext";
 import {
   canConfirmRoster,
@@ -39,7 +39,7 @@ function countLabel(count: number): string {
   return `${count} ${count === 1 ? "player" : "players"}`;
 }
 
-function StandingsSection({ session }: { session: GameSession }) {
+function StandingsSection({ session, standings }: { session: GameSession; standings: PlayerStanding[] }) {
   const entryHref = isGameActive(session)
     ? (player: string) => scoreEntryPath(session.id, player)
     : undefined;
@@ -50,7 +50,7 @@ function StandingsSection({ session }: { session: GameSession }) {
       </h2>
       {!isGameActive(session) && <Notice message={GAME_ENDED_MESSAGE} />}
       <PlayerScoreGrid
-        standings={playerStandings(session)}
+        standings={standings}
         leaders={leadingPlayers(session)}
         entryHref={entryHref}
         renderDetail={(player) => <RoundScoresTable session={session} player={player} />}
@@ -139,8 +139,8 @@ function RosterSection({
   );
 }
 
-function playerTotal(session: GameSession, player: string): number {
-  return playerStandings(session).find((standing) => standing.player === player)?.total ?? 0;
+function playerTotal(standings: PlayerStanding[], player: string): number {
+  return standings.find((standing) => standing.player === player)?.total ?? 0;
 }
 
 function ScoreboardContent({
@@ -174,6 +174,7 @@ function ScoreboardContent({
     setSession(reset);
   }
 
+  const standings = playerStandings(session);
   const roundProgress = isGameActive(session) && session.roster.length > 0 && (
     <RoundProgress
       key="round-progress"
@@ -185,7 +186,7 @@ function ScoreboardContent({
     <UndoNotice
       key="undo-notice"
       notice={notice}
-      total={playerTotal(session, notice.change.player)}
+      total={playerTotal(standings, notice.change.player)}
       failed={failed}
       savedAt={savedStatus?.kind === "saved" ? savedStatus.at : undefined}
       onUndo={undo}
@@ -207,7 +208,7 @@ function ScoreboardContent({
       />
       {!roundFirst && roundProgress}
       {!roundFirst && undoNotice}
-      <StandingsSection session={session} />
+      <StandingsSection session={session} standings={standings} />
       <ScoreboardActions session={session} onReset={resetSession} />
     </Stack>
   );
