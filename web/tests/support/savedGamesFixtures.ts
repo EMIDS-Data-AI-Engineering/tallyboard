@@ -22,3 +22,10 @@ interface SavedGameOptions {
 export function savedGame({ id, name, createdAt = NOON_JAN_5, scores = TWO_ROUNDS_OF_SCORES, completedAt = null, round }: SavedGameOptions) {
   return { ...sessionWith(scores, completedAt, round), id, name, createdAt };
 }
+
+export const COMPLETED_AT = "2026-01-08T10:00:00.000Z";
+
+/** A finished game: the same two-player roster, with completedAt set. */
+export function completedGame(options: SavedGameOptions) {
+  return savedGame({ completedAt: COMPLETED_AT, ...options });
+}
