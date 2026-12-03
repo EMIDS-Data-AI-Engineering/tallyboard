@@ -25,6 +25,10 @@ export function scoreboardPath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.scoreboard, gameId);
 }
 
+export function resumeGamePath(gameId: string): string {
+  return fillGameId(ROUTE_PATHS.resumeGame, gameId);
+}
+
 export const PLAYER_QUERY_PARAM = "player";
 
 export const ROUND_QUERY_PARAM = "round";

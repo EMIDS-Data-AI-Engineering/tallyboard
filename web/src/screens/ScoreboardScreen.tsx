@@ -25,7 +25,9 @@ import UndoNotice from "./UndoNotice";
 import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import RenamePlayerForm from "./RenamePlayerForm";
-import RoundProgress from "./RoundProgress";
+import RoundProgress, { ROUND_HEADING_ID } from "./RoundProgress";
+import ResumeNotice from "./ResumeNotice";
+import { resumePoint } from "../games/resumePoint";
 import SaveStatusLine from "./SaveStatusLine";
 import { useSaveStatus } from "./useSaveStatus";
 import { useRestoredGameSession } from "./useRestoredGameSession";
@@ -144,11 +146,15 @@ function playerTotal(session: GameSession, player: string): number {
 function ScoreboardContent({
   initial,
   gameId,
+  resumed,
 }: {
   initial: GameSession;
   gameId: string;
+  resumed: boolean;
 }) {
   const [session, setSession] = useState(initial);
+  const [arrivalPoint] = useState(() => resumePoint(initial));
+  const [noticeOpen, setNoticeOpen] = useState(resumed);
   const { notice, failed, undo, closeNotice } = useScoreUndo(session, setSession);
   const { saveStatus } = useGameSetup();
   const savedStatus = useSaveStatus(saveStatus, gameId);
@@ -156,6 +162,11 @@ function ScoreboardContent({
   function changeSession(changed: GameSession) {
     if (changed.round !== session.round) closeNotice();
     setSession(changed);
+  }
+
+  function dismissResumeNotice() {
+    setNoticeOpen(false);
+    document.getElementById(ROUND_HEADING_ID)?.focus();
   }
 
   function resetSession(reset: GameSession) {
@@ -185,6 +196,7 @@ function ScoreboardContent({
   return (
     <Stack gap="cards">
       <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
+      {noticeOpen && <ResumeNotice point={arrivalPoint} onDismiss={dismissResumeNotice} />}
       {roundFirst && roundProgress}
       {roundFirst && undoNotice}
       <RosterSection
@@ -201,7 +213,7 @@ function ScoreboardContent({
   );
 }
 
-export default function ScoreboardScreen() {
+export default function ScoreboardScreen({ resumed = false }: { resumed?: boolean }) {
   const { gameId = "" } = useParams();
   const { store, backup } = useGameSetup();
   const loaded = useRestoredGameSession(store, backup, gameId);
@@ -211,7 +223,7 @@ export default function ScoreboardScreen() {
     <>
       <PageHeader title="Scoreboard" />
       <GameLoadProblem status={loaded.status} />
-      {session && <ScoreboardContent initial={session} gameId={gameId} />}
+      {session && <ScoreboardContent initial={session} gameId={gameId} resumed={resumed} />}
     </>
   );
 }

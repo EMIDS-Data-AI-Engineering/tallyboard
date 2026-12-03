@@ -57,3 +57,12 @@ export function GameLoadProblem({ status }: { status: RestoredGameLoad["status"]
   if (status === "unreadable") return <p role="alert" className="text-danger">{GAME_UNREADABLE_MESSAGE}</p>;
   return null;
 }
+
+export const DISMISS_LABEL = "Dismiss";
+
+export const resumeRoundCompleteMessage = (round: number): string => `Session restored. Round ${round} is complete.`;
+
+export const resumeRoundPartialMessage = (round: number, players: readonly string[]): string =>
+  `Session restored. Round ${round}: ${players.join(", ")} still to score.`;
+
+export const RESUME_NOT_STARTED_MESSAGE = "Session restored. Round 1 has not started.";

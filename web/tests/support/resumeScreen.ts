@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
-import { SAMPLE_GAME_ID, type SeedScore } from "./scoreEntryScreen";
+import { SAMPLE_GAME_ID } from "./routing";
+import type { SeedScore } from "./scoreEntryScreen";
 
 export const resumeUrl = `/games/${SAMPLE_GAME_ID}/resume`;
 export const GAME_KEY = `tallyboard.game:${SAMPLE_GAME_ID}`;

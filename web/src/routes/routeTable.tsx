@@ -33,7 +33,7 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.scoreEntry, title: "Score Entry", element: <ScoreEntryScreen /> },
   { path: ROUTE_PATHS.roundSummary, title: "Round Summary", element: <RoundSummaryScreen /> },
   { path: ROUTE_PATHS.gameSummary, title: "Game Summary", element: <GameSummaryScreen /> },
-  placeholder(ROUTE_PATHS.resumeGame, "Resume Game"),
+  { path: ROUTE_PATHS.resumeGame, title: "Resume Game", element: <ScoreboardScreen resumed /> },
   placeholder(ROUTE_PATHS.gameHistoryDetail, "Game History Detail"),
   { path: ROUTE_PATHS.playerRegistry, title: "Player Registry", element: <PlayerRegistryScreen /> },
 ];
