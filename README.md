@@ -264,3 +264,14 @@ The Game History Detail screen has an **Export CSV** button, directly under the 
 - **Failure:** if the browser cannot download, an alert is shown and focus stays on the button.
 - **Testing:** wrap the app in `FileDownloadProvider` (`web/src/downloads/FileDownloadContext.tsx`) with a fake `FileDownload` (the port in `web/src/downloads/FileDownload.ts`). The CSV text comes from the pure `gameResultsCsv` builder in `web/src/games/gameResultsCsv.ts`.
 - **Live check:** headless Chromium from `/opt/ms-playwright` against `vite preview` of the production build, with a seeded completed game whose players include `Jane, Doe` and `-Marco`, at 1440x900, 768x1024, 375x812 and 375x500 (same result at all four): the button is visible without scrolling, 44px tall (123px wide from 768 up, 343px wide at 375), at y=233, with no horizontal overflow. Tab reaches it, Enter and Space each download `friday-rummy-2026-01-05.csv`, whose text is the BOM, `Round,Sofia,"Jane, Doe",'-Marco`, `Round 1,3,-5,7`, `Round 2,11,,` and `Final total,14,-5,7` with CRLF line ends. No dialog opened and no request left the page. Enter and Space cannot be simulated in happy-dom, so that part is covered only by this live run. Real iOS Safari was not tested.
+
+## End-to-end journeys (TAL-30)
+
+Three journeys drive the real `App` (real router, real `window.localStorage` in happy-dom) from `web/tests/e2e/`. Run them with `npx vitest run web/tests/e2e`.
+
+- **Marco (AC1):** create a game, add players, score three rounds, check Scoreboard totals, cancel End Game once, confirm the local save, close the browser, resume from Saved Games, end the game and read the Game Summary.
+- **Sofia (AC2):** open a completed game from Saved Games, check the history detail is read-only, and Export CSV through a fake `FileDownload` (file name and full text asserted).
+- **Derek (AC3):** add a player inline, confirm a case and whitespace variant reuses the stored spelling with one registry entry, and confirm the registry survives a browser close.
+- **Browser close:** `closeBrowser` unmounts and clears `sessionStorage` but keeps `localStorage`; `openApp` resets modules and re-imports the app, so no in-memory state survives. It cannot catch real layout, real downloads or real storage limits.
+- **CI (AC4):** `.github/workflows/ci.yml` runs the root `npm test`, the type check and the web build on pull requests and pushes to main; `release-build` needs `test` and uploads `web/dist`. There is no deploy step and no secrets. `web/tests/ciPipeline.test.ts` asserts this; the workflow itself has not been run outside GitHub.
+- **Live Chromium check:** not run in this pass.
