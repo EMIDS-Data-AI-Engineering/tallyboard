@@ -15,6 +15,7 @@ import { useScoreTable } from "./useScoreTable";
 const LEADER_BADGE_CLASSES = "ml-2 inline-block rounded-full bg-accent-lilac px-2 py-0.5 text-xs font-bold text-text";
 const NAME_CELL_CLASSES = "sticky left-0 z-10 whitespace-nowrap bg-surface px-3 py-2 text-left font-medium text-text";
 const LEADER_NAME_CLASSES = "border-l-4 border-primary";
+const ADVANCE_FAILED_MESSAGE = "The next round could not be saved. Try again.";
 const REGION_LABEL = "Scores by round, scroll sideways for more rounds";
 
 interface ScoreTableProps {
@@ -44,6 +45,12 @@ function ScoreTable({ session, standings, focusCellId = null, onSessionChange, o
   }, [focusId]);
 
   return (
+    <>
+      {advance.failed && (
+        <p role="alert" className="mb-2 text-danger">
+          {ADVANCE_FAILED_MESSAGE}
+        </p>
+      )}
     <div role="region" tabIndex={0} aria-label={REGION_LABEL} className={`overflow-x-auto rounded-md border-2 border-border ${FOCUS_RING_CLASSES}`}>
       <table className="w-full border-collapse text-text">
         <thead>
@@ -102,6 +109,7 @@ function ScoreTable({ session, standings, focusCellId = null, onSessionChange, o
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

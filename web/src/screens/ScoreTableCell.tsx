@@ -30,7 +30,7 @@ export default function ScoreTableCell({ player, round, value, error, onChange, 
       <input
         id={id}
         type="text"
-        inputMode="numeric"
+        pattern="-?[0-9]*"
         autoComplete="off"
         aria-label={`${player}, Round ${round}`}
         aria-invalid={error ? true : undefined}

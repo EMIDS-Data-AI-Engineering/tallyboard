@@ -6,8 +6,8 @@ export const SOFIA_TEN_JANE_FOUR: SeedScore[] = [
   { player: "Jane Doe", round: 1, points: 4 },
 ];
 
-export const openScoreboard = (scores: SeedScore[] = [], completedAt: string | null = null) =>
-  openGameAt(scoreboardUrl, { scores, completedAt });
+export const openScoreboard = (scores: SeedScore[] = [], completedAt: string | null = null, options: { failSavesAfter?: number } = {}) =>
+  openGameAt(scoreboardUrl, { scores, completedAt, ...options });
 
 export const scoreCell = (player: string, round: number) =>
   screen.getByRole("textbox", { name: `${player}, Round ${round}` }) as HTMLInputElement;
