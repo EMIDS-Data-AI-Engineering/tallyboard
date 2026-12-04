@@ -30,7 +30,7 @@ const SCORES_ENTERED = 9;
 async function playRounds(...rounds: Record<string, number>[]) {
   for (const [index, round] of rounds.entries()) {
     if (index > 0) await startNextRound(index + 1);
-    await scoreRound(round);
+    await scoreRound(index + 1, round);
   }
 }
 
@@ -71,7 +71,7 @@ describe("Marco's game from creation to final standings", () => {
     expect(storedGame().completedAt).toBeNull();
 
     await startNextRound(3);
-    await scoreRound(ROUND_THREE);
+    await scoreRound(3, ROUND_THREE);
     await expectTotals(FINAL_TOTALS);
     expect(screen.getByRole("button", { name: "End Game" })).toBeTruthy();
   });

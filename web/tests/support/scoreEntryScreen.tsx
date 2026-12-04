@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { highestScoredRound, type GameSession } from "../../src/games/GameSession";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID, type SeededGameSessionStore } from "./routing";
@@ -64,30 +64,3 @@ export const scoreboardUrl = `/games/${SAMPLE_GAME_ID}`;
 
 export const undoButton = () => screen.getByRole("button", { name: /^undo\b/i });
 export const queryUndoButton = () => screen.queryByRole("button", { name: /^undo\b/i });
-
-interface CellTarget {
-  player: string;
-  round?: number;
-}
-let cellTarget: CellTarget = { player: "" };
-
-/** Names the table cell the next typeIntoTarget call fills (round defaults to the player's latest round); returns the Scoreboard address to open. */
-export function scoreCellTarget(player: string, round?: number) {
-  cellTarget = { player, round };
-  return scoreboardUrl;
-}
-
-const latestRoundOf = (player: string): number => {
-  const rounds = screen.getAllByRole("textbox").map((input) => input.getAttribute("aria-label") ?? "");
-  const mine = rounds.filter((label) => label.startsWith(`${player}, Round `)).map((label) => Number(label.split("Round ")[1]));
-  return Math.max(...mine);
-};
-
-/** Types points into the targeted cell of the score table and leaves it, which saves the score. */
-export function typeIntoTarget(points: number) {
-  const { player, round = latestRoundOf(cellTarget.player) } = cellTarget;
-  const cell = screen.getByRole("textbox", { name: `${player}, Round ${round}` });
-  fireEvent.focus(cell);
-  fireEvent.change(cell, { target: { value: String(points) } });
-  fireEvent.blur(cell);
-}

@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createScriptedRemote, flushPromises } from "../../tests/support/failingStores";
 import { createInMemoryLocalStore } from "../../tests/support/inMemoryLocalStore";
 import { CREATED_GAME_ID, renderAt, SAMPLE_GAME_ID } from "../../tests/support/routing";
-import { typeIntoTarget, scoreCellTarget, sessionWith, undoButton } from "../../tests/support/scoreEntryScreen";
+import { sessionWith, undoButton, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 import { buildAutoSavingStore } from "../../tests/support/syncFixture";
 import { createStoredPlayerRegistry } from "../playerRegistry/storedPlayerRegistry";
 
@@ -60,9 +61,9 @@ describe("screens save through the auto-saving store", () => {
   });
 
   it("undoing a score reaches the backend", async () => {
-    const { backend } = await openThroughAutoSavingStore(scoreCellTarget("Sofia"), sessionWith());
+    const { backend } = await openThroughAutoSavingStore(scoreboardUrl, sessionWith());
 
-    typeIntoTarget(12);
+    typeScore("Sofia", 1, "12");
     await backendCopyAfterAction(backend, SAMPLE_GAME_ID);
     fireEvent.click(undoButton());
 

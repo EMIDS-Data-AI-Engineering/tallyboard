@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { typeIntoTarget, scoreCellTarget, sessionWith } from "../tests/support/scoreEntryScreen";
+import { sessionWith, scoreboardUrl } from "../tests/support/scoreEntryScreen";
+import { typeScore } from "../tests/support/scoreTable";
 
 const appModule = "./App";
 const GAME_KEY = "tallyboard.game:game-1";
@@ -23,8 +24,8 @@ async function openTab(url: string) {
 describe("App auto-save across a closed tab", () => {
   it("a game saved before the tab closed is listed in Saved Games after reopening and opens with all scores", async () => {
     window.localStorage.setItem(GAME_KEY, JSON.stringify(sessionWith([{ player: "Jane Doe", round: 1, points: 4 }])));
-    const firstTab = await openTab(scoreCellTarget("Sofia"));
-    typeIntoTarget(10);
+    const firstTab = await openTab(scoreboardUrl);
+    typeScore("Sofia", 1, "10");
     firstTab.unmount();
 
     await openTab("/games");

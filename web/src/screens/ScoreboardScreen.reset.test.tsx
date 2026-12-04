@@ -2,15 +2,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { JANE_LEADS } from "../../tests/support/gameSummaryScreen";
-import {
-  typeIntoTarget,
-  openGameAt,
-  queryUndoButton,
-  scoreCellTarget,
-  scoreboardUrl,
-  sessionWith,
-} from "../../tests/support/scoreEntryScreen";
-import { totalCell } from "../../tests/support/scoreTable";
+import { openGameAt, queryUndoButton, scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { totalCell, typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -58,8 +51,8 @@ describe("Scoreboard reset", () => {
   });
 
   it("AC3 closes an undo notice left by an earlier score instead of offering to restore it", async () => {
-    await openGameAt(scoreCellTarget("Sofia"), { scores: [{ player: "Jane Doe", round: 1, points: 4 }] });
-    typeIntoTarget(12);
+    await openGameAt(scoreboardUrl, { scores: [{ player: "Jane Doe", round: 1, points: 4 }] });
+    typeScore("Sofia", 1, "12");
     expect(queryUndoButton()).toBeTruthy();
 
     fireEvent.click(resetButton());

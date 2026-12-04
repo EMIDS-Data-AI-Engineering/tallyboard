@@ -23,6 +23,8 @@ interface PerformanceBudgetModule {
 export const loadLargeGameSession = async () => ((await import(/* @vite-ignore */ sessionBuilderModule)) as LargeGameSessionModule).buildLargeGameSession();
 export const loadPerformanceBudget = async () => (await import(/* @vite-ignore */ budgetModule)) as PerformanceBudgetModule;
 
+/** The round that is open in the large game: 19 are fully scored. */
+export const OPEN_ROUND = 20;
 export const FIRST_PLAYER = "Player 01";
 export const LAST_PLAYER = "Player 12";
 /** Each player scores their own number every round, so Player 01 has 19 after round 19. */

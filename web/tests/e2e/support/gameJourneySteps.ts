@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
-import { scoreCellTarget, typeIntoTarget } from "../../support/scoreEntryScreen";
-import { totalCell } from "../../support/scoreTable";
+import { totalCell, typeScore } from "../../support/scoreTable";
 
 export const GAME_KEY_PREFIX = "tallyboard.game:";
 
@@ -32,14 +31,13 @@ export async function createGameWithPlayers(sessionName: string, players: string
 }
 
 /** Types one player's points into their cell of the current round. */
-async function scorePlayer(player: string, points: number) {
+async function scorePlayer(player: string, round: number, points: number) {
   await screen.findByRole("table");
-  scoreCellTarget(player);
-  typeIntoTarget(points);
+  typeScore(player, round, String(points));
 }
 
-export async function scoreRound(roundPoints: RoundPoints) {
-  for (const [player, points] of Object.entries(roundPoints)) await scorePlayer(player, points);
+export async function scoreRound(round: number, roundPoints: RoundPoints) {
+  for (const [player, points] of Object.entries(roundPoints)) await scorePlayer(player, round, points);
 }
 
 export async function startNextRound(round: number) {

@@ -2,14 +2,8 @@
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import {
-  typeIntoTarget,
-  openGameAt,
-  queryUndoButton,
-  scoreCellTarget,
-  undoButton,
-  type SeedScore,
-} from "../../tests/support/scoreEntryScreen";
+import { openGameAt, queryUndoButton, undoButton, type SeedScore, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -21,9 +15,9 @@ const WINDOW_MS = 10_000;
 const wallClock = () => new Date();
 
 async function confirmSofiaScore(options: Parameters<typeof openGameAt>[1] = {}) {
-  const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED, clock: wallClock, ...options });
+  const opened = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED, clock: wallClock, ...options });
   vi.useFakeTimers();
-  typeIntoTarget(12);
+  typeScore("Sofia", 1, "12");
   return opened;
 }
 

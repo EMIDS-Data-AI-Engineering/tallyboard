@@ -6,10 +6,11 @@ import {
   FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY,
   LAST_PLAYER,
   LAST_PLAYER_TOTAL_WITHOUT_ROUND_TWENTY,
+  OPEN_ROUND,
   openLargeGame,
   totalLink,
 } from "../../tests/support/largeGameScreens";
-import { typeIntoTarget, scoreboardUrl, scoreCellTarget, undoButton } from "../../tests/support/scoreEntryScreen";
+import { scoreboardUrl, undoButton } from "../../tests/support/scoreEntryScreen";
 import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
@@ -20,17 +21,17 @@ const STORED_GAME_KEY = "tallyboard.game:game-1";
 
 describe("Scoreboard while the backend never responds", () => {
   it("AC2 confirm completes and the total updates", async () => {
-    const { local } = await openLargeGame(scoreCellTarget(FIRST_PLAYER));
+    const { local } = await openLargeGame(scoreboardUrl);
 
-    typeIntoTarget(CONFIRMED_POINTS);
+    typeScore(FIRST_PLAYER, OPEN_ROUND, String(CONFIRMED_POINTS));
 
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();
     expect((local.read(STORED_GAME_KEY) as { scores: unknown[] }).scores).toHaveLength(12 * 19 + 2);
   });
 
   it("AC2 undo completes and the total returns", async () => {
-    await openLargeGame(scoreCellTarget(FIRST_PLAYER));
-    typeIntoTarget(CONFIRMED_POINTS);
+    await openLargeGame(scoreboardUrl);
+    typeScore(FIRST_PLAYER, OPEN_ROUND, String(CONFIRMED_POINTS));
 
     fireEvent.click(undoButton());
 
@@ -38,9 +39,9 @@ describe("Scoreboard while the backend never responds", () => {
   });
 
   it("AC2 clearing a cell completes and the total drops", async () => {
-    await openLargeGame(scoreCellTarget(LAST_PLAYER));
+    await openLargeGame(scoreboardUrl);
 
-    typeScore(LAST_PLAYER, 20, "");
+    typeScore(LAST_PLAYER, OPEN_ROUND, "");
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink(LAST_PLAYER, LAST_PLAYER_TOTAL_WITHOUT_ROUND_TWENTY)).toBeTruthy();

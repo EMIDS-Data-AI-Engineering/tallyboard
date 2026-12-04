@@ -2,16 +2,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
-import {
-  typeIntoTarget,
-  openGameAt,
-  queryUndoButton,
-  scoreCellTarget,
-  sessionWith,
-  undoButton,
-  type SeedScore,
-} from "../../tests/support/scoreEntryScreen";
-import { totalCell } from "../../tests/support/scoreTable";
+import { openGameAt, queryUndoButton, sessionWith, undoButton, type SeedScore, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { totalCell, typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -25,14 +17,14 @@ const savedNotice = () => visibleNoticeBox(/Saved Sofia's Round 1 score/);
 const sofiaTotalLink = (total: number) => totalCell("Sofia", total);
 
 async function overwriteSofiaWith(points: number) {
-  const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });
-  typeIntoTarget(points);
+  const opened = await openGameAt(scoreboardUrl, { scores: SOFIA_TEN_JANE_FOUR });
+  typeScore("Sofia", 1, String(points));
   return opened;
 }
 
 async function enterFirstScoreForSofia(points: number) {
-  const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED });
-  typeIntoTarget(points);
+  const opened = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED });
+  typeScore("Sofia", 1, String(points));
   return opened;
 }
 
@@ -105,8 +97,8 @@ describe("Scoreboard undo after a confirmed score", () => {
   });
 
   it("AC2 a failed save on undo shows an alert and leaves the score as confirmed", async () => {
-    const { sessionStore } = await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
-    typeIntoTarget(12);
+    const { sessionStore } = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
+    typeScore("Sofia", 1, "12");
 
     fireEvent.click(undoButton());
 
