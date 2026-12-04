@@ -10,6 +10,7 @@ import {
   totalLink,
 } from "../../tests/support/largeGameScreens";
 import { typeIntoTarget, scoreboardUrl, scoreCellTarget, undoButton } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -36,11 +37,10 @@ describe("Scoreboard while the backend never responds", () => {
     expect(totalLink(FIRST_PLAYER, FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY)).toBeTruthy();
   });
 
-  it("AC2 delete completes and the total drops", async () => {
+  it("AC2 clearing a cell completes and the total drops", async () => {
     await openLargeGame(scoreCellTarget(LAST_PLAYER));
 
-    fireEvent.click(screen.getByRole("button", { name: /delete round 20 score/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+    typeScore(LAST_PLAYER, 20, "");
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink(LAST_PLAYER, LAST_PLAYER_TOTAL_WITHOUT_ROUND_TWENTY)).toBeTruthy();

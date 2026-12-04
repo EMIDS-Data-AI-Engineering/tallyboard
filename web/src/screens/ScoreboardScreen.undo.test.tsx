@@ -11,6 +11,7 @@ import {
   undoButton,
   type SeedScore,
 } from "../../tests/support/scoreEntryScreen";
+import { totalCell } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -21,7 +22,7 @@ const SOFIA_TEN_JANE_FOUR: SeedScore[] = [
 const ONLY_JANE_SCORED: SeedScore[] = [{ player: "Jane Doe", round: 1, points: 4 }];
 
 const savedNotice = () => visibleNoticeBox(/Saved Sofia's Round 1 score/);
-const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for Sofia, total ${total}(, leader)?$`) });
+const sofiaTotalLink = (total: number) => totalCell("Sofia", total);
 
 async function overwriteSofiaWith(points: number) {
   const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });
@@ -36,15 +37,11 @@ async function enterFirstScoreForSofia(points: number) {
 }
 
 describe("Scoreboard undo after a confirmed score", () => {
-  it("AC1 confirming a score on Score Entry shows an Undo action on the Scoreboard under the Round card", async () => {
-    const { router } = await enterFirstScoreForSofia(12);
+  it("AC1 saving a score in the table shows an Undo action above the table", async () => {
+    await enterFirstScoreForSofia(12);
 
-    expect(router.state.location.pathname).toBe("/games/game-1");
     expect(undoButton()).toBeTruthy();
-    const roundHeading = screen.getByRole("heading", { level: 2, name: "Round 1" });
-    const playersHeading = screen.getByRole("heading", { level: 2, name: "Confirmed players" });
-    expect(roundHeading.compareDocumentPosition(savedNotice()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(savedNotice().compareDocumentPosition(playersHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(savedNotice().compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("AC1 the notice announces the saved score and new total politely and names the Undo target", async () => {

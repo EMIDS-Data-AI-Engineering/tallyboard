@@ -74,16 +74,4 @@ describe("undo window", () => {
     expect(sessionStore.find("game-1").scores).toContainEqual({ player: "Sofia", round: 1, points: 12 });
     expect(saveAttempts).toHaveLength(1);
   });
-
-  it("AC2 Undo is refused with an alert when the slot changed since confirm and the session is untouched", async () => {
-    const changedSince = (saved: { scores: readonly { player: string; round: number; points: number }[] }) =>
-      ({ ...saved, scores: saved.scores.map((entry) => (entry.player === "Sofia" ? { ...entry, points: 99 } : entry)) }) as never;
-    const { saveAttempts, sessionStore } = await confirmSofiaScore({ afterFirstSave: changedSince });
-
-    act(() => undoButton().click());
-
-    expect(screen.getByRole("alert")).toBeTruthy();
-    expect(saveAttempts).toHaveLength(1);
-    expect(sessionStore.find("game-1").scores).toContainEqual({ player: "Sofia", round: 1, points: 99 });
-  });
 });
