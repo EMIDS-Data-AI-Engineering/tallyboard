@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Stack } from "../components/Stack";
@@ -21,7 +21,8 @@ import ScoreboardActions from "./ScoreboardActions";
 import { GAME_ENDED_MESSAGE, GameLoadProblem, Notice } from "./GameNotices";
 import PlayerScoreGrid from "./PlayerScoreGrid";
 import RoundScoresTable from "./RoundScoresTable";
-import UndoNotice from "./UndoNotice";
+import { Announce } from "../layout/Announcer";
+import UndoNotice, { undoAnnouncement } from "./UndoNotice";
 import { useScoreUndo } from "./useScoreUndo";
 import ConfirmedRosterGrid from "./ConfirmedRosterGrid";
 import RenamePlayerForm from "./RenamePlayerForm";
@@ -182,11 +183,12 @@ function ScoreboardContent({
       onSessionChange={changeSession}
     />
   );
+  const undoTotal = notice ? playerTotal(standings, notice.change.player) : 0;
   const undoNotice = notice && (
     <UndoNotice
       key="undo-notice"
       notice={notice}
-      total={playerTotal(standings, notice.change.player)}
+      total={undoTotal}
       failed={failed}
       savedAt={savedStatus?.kind === "saved" ? savedStatus.at : undefined}
       onUndo={undo}
@@ -194,8 +196,10 @@ function ScoreboardContent({
     />
   );
   const roundFirst = hasGameStarted(session);
+  const undoAnnouncementText = notice && undoAnnouncement(notice, undoTotal);
   return (
     <Stack gap="cards">
+      <Announce message={undoAnnouncementText} />
       <SaveStatusLine gameId={gameId} hideSavedTime={notice !== null} />
       {noticeOpen && session === initial && <ResumeNotice point={arrivalPoint} onDismiss={dismissResumeNotice} />}
       {roundFirst && roundProgress}

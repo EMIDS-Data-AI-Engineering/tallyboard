@@ -1,3 +1,5 @@
+import { FOCUS_RING_CLASSES } from "../components/focusRing";
+
 interface SessionRosterListProps {
   names: readonly string[];
   onRemove: (name: string) => void;
@@ -22,7 +24,7 @@ export default function SessionRosterList({ names, onRemove }: SessionRosterList
               <button
                 type="button"
                 aria-label={`Remove ${name} from roster`}
-                className="min-h-11 min-w-11 rounded-md text-danger"
+                className={`min-h-11 min-w-11 rounded-md text-danger ${FOCUS_RING_CLASSES}`}
                 onClick={() => onRemove(name)}
               >
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" className="mx-auto">

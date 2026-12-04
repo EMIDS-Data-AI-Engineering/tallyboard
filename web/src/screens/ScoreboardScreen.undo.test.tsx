@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
 import {
   confirmPoints,
   openGameAt,
@@ -19,7 +20,7 @@ const SOFIA_TEN_JANE_FOUR: SeedScore[] = [
 ];
 const ONLY_JANE_SCORED: SeedScore[] = [{ player: "Jane Doe", round: 1, points: 4 }];
 
-const savedNotice = () => screen.getByText(/Saved Sofia's Round 1 score/).closest("[role=status]") as HTMLElement;
+const savedNotice = () => visibleNoticeBox(/Saved Sofia's Round 1 score/);
 const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for Sofia, total ${total}(, leader)?$`) });
 
 async function overwriteSofiaWith(points: number) {
@@ -49,7 +50,7 @@ describe("Scoreboard undo after a confirmed score", () => {
   it("AC1 the notice announces the saved score and new total politely and names the Undo target", async () => {
     await enterFirstScoreForSofia(12);
 
-    expect(savedNotice().getAttribute("aria-live")).toBe("polite");
+    expect(announcerFor(/Saved Sofia's Round 1 score/).getAttribute("aria-live")).toBe("polite");
     expect(savedNotice().textContent).toContain("Saved Sofia's Round 1 score: 12. Total 12.");
     expect(undoButton().getAttribute("aria-label") ?? undoButton().textContent).toMatch(/sofia.*round 1.*12/i);
   });
@@ -78,7 +79,7 @@ describe("Scoreboard undo after a confirmed score", () => {
     const sofia = sessionStore.find("game-1").scores.filter((entry) => entry.player === "Sofia");
     expect(sofia).toEqual([{ player: "Sofia", round: 1, points: 10 }]);
     expect(sofiaTotalLink(10)).toBeTruthy();
-    expect(screen.getByText(/^Undone\./)).toBeTruthy();
+    expect(announcerFor(/^Undone\./)).toBeTruthy();
     expect(queryUndoButton()).toBeNull();
   });
 

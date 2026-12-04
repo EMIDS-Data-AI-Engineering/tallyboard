@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../components/Button";
 
 export interface ConfirmationPanelProps {
@@ -17,8 +17,11 @@ export default function ConfirmationPanel({ titleId, title, confirmLabel, onConf
   const confirmButton = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   useEffect(() => (initialFocus === "cancel" ? cancelButton : confirmButton).current?.focus(), []);
+  function cancelOnEscape(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") onCancel();
+  }
   return (
-    <div role="alert" aria-labelledby={titleId} className="mt-6 rounded-md border-2 border-primary bg-surface p-4">
+    <div role="alert" aria-labelledby={titleId} onKeyDown={cancelOnEscape} className="mt-6 rounded-md border-2 border-primary bg-surface p-4">
       <p id={titleId} className="font-bold text-text">
         {title}
       </p>

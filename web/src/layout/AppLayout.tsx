@@ -1,9 +1,11 @@
 import { Outlet } from "react-router-dom";
+import { AnnouncerProvider } from "./Announcer";
 import AppHeader from "./AppHeader";
 import SkipLink, { MAIN_CONTENT_ID } from "./SkipLink";
 
 export default function AppLayout() {
   return (
+    <AnnouncerProvider>
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <AppHeader />
@@ -13,5 +15,6 @@ export default function AppLayout() {
         </main>
       </div>
     </div>
+    </AnnouncerProvider>
   );
 }

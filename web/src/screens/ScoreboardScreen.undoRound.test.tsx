@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { confirmPoints, openGameAt, queryUndoButton, scoreEntryUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -27,9 +28,9 @@ describe("undo notice beside the all-scored prompt", () => {
 
     expect(allScoredPrompt()).toBeTruthy();
     expect(document.activeElement).toBe(startRoundPrompt());
-    const notice = screen.getByText(/Saved Jane Doe's Round 1 score/).closest("[role=status]") as HTMLElement;
+    const notice = visibleNoticeBox(/Saved Jane Doe's Round 1 score/);
     expect(notice).not.toBe(startRoundPrompt());
-    expect(notice.getAttribute("aria-live")).toBe("polite");
+    expect(announcerFor(/Saved Jane Doe's Round 1 score/).getAttribute("aria-live")).toBe("polite");
     expect(undoButton()).toBeTruthy();
   });
 

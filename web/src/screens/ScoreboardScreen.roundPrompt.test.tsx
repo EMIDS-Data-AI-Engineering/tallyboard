@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { confirmButton, openGameAt, pointsInput, scoreboardUrl, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -27,7 +28,7 @@ describe("Scoreboard round prompt", () => {
     expect(promptText(1)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start Round 2" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
-    expect(screen.getByRole("status")).toBeTruthy();
+    expect(visibleStatus()).toBeTruthy();
   });
 
   it("AC1 shows no prompt while a player is still unscored", async () => {

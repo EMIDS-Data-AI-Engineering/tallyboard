@@ -37,6 +37,7 @@ export default function EndGameAction({ session, confirming: controlled, onConfi
     } catch {
       setConfirming(false);
       setFailed(true);
+      endGameButton.current?.focus();
       return;
     }
     navigate(gameSummaryPath(session.id));

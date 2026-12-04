@@ -21,8 +21,7 @@ function LateMount() {
 describe("ResumeNotice live region", () => {
   it("is rendered empty first, before any effect has run", () => {
     const firstRender = renderToString(<ResumeNotice point={partialPoint} onDismiss={() => {}} />);
-    expect(firstRender).toContain("></p>");
-    expect(firstRender).not.toContain(MESSAGE);
+    expect(firstRender).toMatch(/role="status"[^>]*><\/p>/);
   });
 
   it("holds the message once mounted", () => {

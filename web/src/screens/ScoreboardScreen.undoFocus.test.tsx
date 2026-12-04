@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { confirmPoints, openGameAt, scoreEntryUrl, undoButton } from "../../tests/support/scoreEntryScreen";
+import { visibleNoticeBox } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -13,7 +14,7 @@ describe("Scoreboard undo focus", () => {
 
     fireEvent.click(undoButton());
 
-    const notice = screen.getByText(/^Undone\./).closest("[role=status]");
+    const notice = visibleNoticeBox(/^Undone\./);
     expect(document.activeElement).toBe(notice);
   });
 });

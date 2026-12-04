@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
 import { SAVE_TIME } from "../../tests/support/failingStores";
 import { scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
@@ -17,7 +18,7 @@ describe("SaveStatusLine", () => {
   it("Saved is polite role=status, takes no focus and has no axe violations", async () => {
     const { container } = await openWithStatus({ kind: "saved", at: SAVE_TIME });
 
-    const status = screen.getByRole("status");
+    const status = visibleStatus();
     expect(status.textContent).toMatch(/Saved\s+09:07/);
     expect(status.contains(document.activeElement)).toBe(false);
     const { axe } = await import("jest-axe");

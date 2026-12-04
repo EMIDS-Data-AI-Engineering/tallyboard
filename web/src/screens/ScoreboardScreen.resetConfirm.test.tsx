@@ -99,13 +99,14 @@ describe("Scoreboard reset confirmation", () => {
     expect(saveAttempts).toEqual([]);
   });
 
-  it("AC4 pressing Escape leaves the confirmation open and the game unchanged", async () => {
-    const { saveAttempts } = await openConfirmation();
+  it("AC1 pressing Escape cancels the confirmation, stores nothing and returns focus to Reset scores", async () => {
+    const { saveAttempts, sessionStore } = await openConfirmation();
 
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
-    fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
 
-    expect(queryPanel()).toBeTruthy();
+    expect(queryPanel()).toBeNull();
     expect(saveAttempts).toEqual([]);
+    expect(sessionStore.find("game-1")).toEqual(sessionWith(JANE_LEADS, null, THIRD_ROUND));
+    expect(document.activeElement).toBe(resetButton());
   });
 });
