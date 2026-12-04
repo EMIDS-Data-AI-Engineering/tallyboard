@@ -4,7 +4,7 @@ import { isGameActive } from "../games/completeGame";
 import { hasGameStarted } from "../games/hasGameStarted";
 import EndGameAction from "./EndGameAction";
 import ResetScoresAction from "./ResetScoresAction";
-import { ROUND_HEADING_ID } from "./RoundProgress";
+import { STANDINGS_HEADING_ID } from "./scoreCellId";
 
 type OpenDecision = "end" | "reset" | null;
 
@@ -21,7 +21,7 @@ export default function ScoreboardActions({ session, onReset }: ScoreboardAction
   useEffect(() => {
     if (!focusRoundAfterReset.current) return;
     focusRoundAfterReset.current = false;
-    document.getElementById(ROUND_HEADING_ID)?.focus();
+    document.getElementById(STANDINGS_HEADING_ID)?.focus();
   }, [session]);
 
   function decide(decision: Exclude<OpenDecision, null>) {

@@ -33,26 +33,3 @@ describe("remaining undo time", () => {
     expect(UNDO_WINDOW_MS).toBeGreaterThanOrEqual(5_000);
   });
 });
-
-describe("score change guard", () => {
-  it("AC2 accepts a first entry and an overwrite", async () => {
-    const { isScoreChange } = await import(/* @vite-ignore */ scoreChangeModule);
-
-    expect(isScoreChange(FIRST_ENTRY)).toBe(true);
-    expect(isScoreChange({ ...FIRST_ENTRY, previous: 5 })).toBe(true);
-  });
-
-  it.each([
-    ["null", null],
-    ["text", "undo"],
-    ["a missing player", { ...FIRST_ENTRY, player: undefined }],
-    ["a missing previous value", { ...FIRST_ENTRY, previous: undefined }],
-    ["text points", { ...FIRST_ENTRY, recorded: "12" }],
-    ["a missing round", { ...FIRST_ENTRY, round: undefined }],
-    ["a missing time", { ...FIRST_ENTRY, confirmedAt: undefined }],
-  ])("AC2 rejects state with %s", async (_label, state) => {
-    const { isScoreChange } = await import(/* @vite-ignore */ scoreChangeModule);
-
-    expect(isScoreChange(state)).toBe(false);
-  });
-});

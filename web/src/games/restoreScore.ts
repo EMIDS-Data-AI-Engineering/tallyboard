@@ -14,5 +14,6 @@ export function restoreScore(session: GameSession, change: ScoreChange): GameSes
   if (existingScore(session, player, round) !== recorded) {
     throw new Error(`${player}'s round ${round} score is no longer ${recorded}.`);
   }
+  if (recorded === null && previous !== null) return recordScore(session, { player, round, points: previous });
   return previous === null ? removeScore(session, { player, round }) : recordScore(session, { player, round, points: previous });
 }

@@ -4,8 +4,7 @@ import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { isGameActive } from "../games/completeGame";
 import type { GameSession } from "../games/GameSession";
 import { isRoundFullyScored } from "../games/isRoundFullyScored";
-import { scoreboardPath } from "../routes/routePaths";
-import { FOCUS_ROUND_HEADING_STATE } from "./roundHeadingFocus";
+import { scoreboardCellPath } from "../routes/routePaths";
 import { Notice } from "./GameNotices";
 import { useAdvanceRound } from "./useAdvanceRound";
 
@@ -26,7 +25,7 @@ function whyNotConfirmable(session: GameSession, round: number): string | null {
 /** The only writer on the summary: confirming saves the next round, then opens the Scoreboard. */
 export default function ConfirmRoundAction({ session, round }: ConfirmRoundActionProps) {
   const navigate = useNavigate();
-  const { advance, failed } = useAdvanceRound(session, () => navigate(scoreboardPath(session.id), { state: FOCUS_ROUND_HEADING_STATE }));
+  const { advance, failed } = useAdvanceRound(session, (advanced) => navigate(scoreboardCellPath(session.id, session.roster[0], advanced.round)));
   if (!isGameActive(session)) return null;
   const reason = whyNotConfirmable(session, round);
   if (reason !== null) return <Notice message={reason} />;

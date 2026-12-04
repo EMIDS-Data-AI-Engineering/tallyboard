@@ -3,7 +3,8 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemoryLocalStore } from "../../tests/support/inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "../../tests/support/routing";
-import { confirmPoints, openGameAt, scoreEntryUrl, scoreboardUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { openGameAt, scoreboardUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -19,10 +20,10 @@ const JANE_FOUR_SOFIA_THREE: SeedScore[] = [
 ];
 
 const standings = () => screen.getByRole("region", { name: STANDINGS_HEADING });
-const cardOf = (name: string) => within(standings()).getByText(name).closest("section") as HTMLElement;
+const cardOf = (name: string) => within(standings()).getByRole("rowheader", { name: new RegExp(`^${name}`) });
 const isLeader = (name: string) => cardOf(name).className.includes("border-primary") && (cardOf(name).textContent ?? "").includes("Leader");
 const leaderBadgeCount = () => within(standings()).queryAllByText("Leader").length;
-const highlightedCards = () => Array.from(standings().querySelectorAll("section")).filter((card) => card.className.includes("border-primary"));
+const highlightedCards = () => Array.from(standings().querySelectorAll("th[scope=row]")).filter((card) => card.className.includes("border-primary"));
 
 async function openThreePlayerGame(scores: SeedScore[]) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
@@ -46,7 +47,7 @@ describe("Scoreboard leader highlight", () => {
     expect(isLeader("Sofia")).toBe(true);
     expect(isLeader("Jane Doe")).toBe(false);
     expect(leaderBadgeCount()).toBe(1);
-    expect(screen.getByRole("link", { name: "Enter score for Sofia, total 10, leader" })).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: /^Sofia.*, leader/ })).toBeTruthy();
   });
 
   it("AC1 an ended game's Scoreboard still shows the Leader badge", async () => {
@@ -64,17 +65,17 @@ describe("Scoreboard leader highlight", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it("AC2 a score saved through Score Entry that changes the lead moves the highlight on return to the Scoreboard", async () => {
-    await openGameAt(scoreEntryUrl("Jane Doe"), { scores: JANE_FOUR_SOFIA_THREE });
-    confirmPoints(20);
+  it("AC2 a score saved in the table that changes the lead moves the highlight", async () => {
+    await openGameAt(scoreboardUrl, { scores: JANE_FOUR_SOFIA_THREE });
+    typeScore("Jane Doe", 1, "20");
 
     expect(isLeader("Jane Doe")).toBe(true);
     expect(isLeader("Sofia")).toBe(false);
   });
 
   it("AC2 Undo of that score moves the highlight back to the previous leader", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
-    confirmPoints(10);
+    await openGameAt(scoreboardUrl, { scores: JANE_FOUR_SOFIA_THREE });
+    typeScore("Sofia", 1, "10");
     expect(isLeader("Sofia")).toBe(true);
 
     fireEvent.click(undoButton());
@@ -125,14 +126,5 @@ describe("Scoreboard leader highlight", () => {
 
     expect(leaderBadgeCount()).toBe(0);
     expect(highlightedCards()).toEqual([]);
-  });
-
-  it("the Score Entry screen shows no leader highlight, only the Scoreboard it returns to", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
-    expect(screen.queryByText("Leader")).toBeNull();
-
-    confirmPoints(50);
-
-    expect(isLeader("Sofia")).toBe(true);
   });
 });

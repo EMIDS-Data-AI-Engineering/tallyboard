@@ -5,7 +5,6 @@ export const ROUTE_PATHS = Object.freeze({
   gameHistory: "/history",
   scoreboard: "/games/:gameId",
   addPlayers: "/games/:gameId/players",
-  scoreEntry: "/games/:gameId/score",
   roundSummary: "/games/:gameId/rounds/:round",
   gameSummary: "/games/:gameId/summary",
   resumeGame: "/games/:gameId/resume",
@@ -38,27 +37,17 @@ export const PLAYER_QUERY_PARAM = "player";
 
 export const ROUND_QUERY_PARAM = "round";
 
-export function scoreEntryPath(gameId: string, player?: string, round?: number): string {
-  const path = fillGameId(ROUTE_PATHS.scoreEntry, gameId);
-  if (player === undefined) return path;
-  const withPlayer = `${path}?${PLAYER_QUERY_PARAM}=${encodeURIComponent(player)}`;
-  return round === undefined ? withPlayer : `${withPlayer}&${ROUND_QUERY_PARAM}=${encodeURIComponent(String(round))}`;
+export function scoreboardCellPath(gameId: string, player: string, round: number): string {
+  const query = `${PLAYER_QUERY_PARAM}=${encodeURIComponent(player)}&${ROUND_QUERY_PARAM}=${round}`;
+  return `${scoreboardPath(gameId)}?${query}`;
 }
 
 export function gameSummaryPath(gameId: string): string {
   return fillGameId(ROUTE_PATHS.gameSummary, gameId);
 }
 
-export const RETURN_QUERY_PARAM = "return";
-
-export const SUMMARY_RETURN = "summary";
-
 export function roundSummaryPath(gameId: string, round: number): string {
   return fillGameId(ROUTE_PATHS.roundSummary, gameId).replace(":round", String(round));
-}
-
-export function summaryEditPath(gameId: string, player: string, round: number): string {
-  return `${scoreEntryPath(gameId, player, round)}&${RETURN_QUERY_PARAM}=${SUMMARY_RETURN}`;
 }
 
 export const HISTORY_ORIGIN_QUERY_PARAM = "from";

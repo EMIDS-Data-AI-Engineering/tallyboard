@@ -16,7 +16,8 @@ import {
   THREE_PLAYER_ROSTER,
   totalLink,
 } from "../../tests/support/resumeScreen";
-import { confirmPoints, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { sessionWith } from "../../tests/support/scoreEntryScreen";
+import { scoreCell, startRoundButton, typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -25,7 +26,7 @@ const MULTI_ROUND_SCORES = [
   { player: "Jane Doe", round: 1, points: 5 },
   { player: "Sofia", round: 2, points: 4 },
 ];
-const roundHeading = (round: number) => screen.getByRole("heading", { level: 2, name: `Round ${round}` });
+const roundHeader = (round: number) => screen.getByRole("columnheader", { name: new RegExp(`Round ${round}`) });
 const storedScores = (local: { read(key: string): unknown }) => (local.read(GAME_KEY) as { scores: unknown[]; round: number }).scores;
 
 describe("Resume: the restored Scoreboard (AC1)", () => {
@@ -35,9 +36,9 @@ describe("Resume: the restored Scoreboard (AC1)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink("Sofia", 7)).toBeTruthy();
     expect(totalLink("Jane Doe", 5)).toBeTruthy();
-    expect(roundHeading(2)).toBeTruthy();
-    expect(screen.getAllByText("3").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("4").length).toBeGreaterThan(0);
+    expect(roundHeader(2)).toBeTruthy();
+    expect(scoreCell("Sofia", 1).value).toBe("3");
+    expect(scoreCell("Sofia", 2).value).toBe("4");
   });
 
   it("AC1 when both local and backend copies exist the local copy is shown and the backend is not read", async () => {
@@ -85,11 +86,11 @@ describe("Resume: the restored Scoreboard (AC1)", () => {
 });
 
 describe("Resume: the notice", () => {
-  it("complete-round notice reads 'Session restored. Round N is complete.' and the Next Round prompt still shows", async () => {
+  it("complete-round notice reads 'Session restored. Round N is complete.' and the Start round button shows", async () => {
     await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_COMPLETE)] });
 
     expect(resumeNotice().textContent).toContain("Session restored. Round 1 is complete.");
-    expect(screen.getByRole("button", { name: "Start Round 2" })).toBeTruthy();
+    expect(startRoundButton(2)).toBeTruthy();
   });
 
   it("AC3 mid-round notice names the players still to score in roster order", async () => {
@@ -111,16 +112,16 @@ describe("Resume: the notice", () => {
     expect(resumeNotice().textContent).toContain("Session restored. Round 1 has not started.");
   });
 
-  it("is a polite live region with a Dismiss button at least 44px tall, shown after the page heading and above the Round card", async () => {
+  it("is a polite live region with a Dismiss button at least 44px tall, shown after the page heading and above the score table", async () => {
     await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_ONLY_SOFIA)] });
 
     const notice = resumeNotice();
     expect(notice.getAttribute("aria-live") ?? "polite").toBe("polite");
     expect(dismissButton().className).toMatch(/min-h-11|h-11/);
-    expect(notice.compareDocumentPosition(roundHeading(1)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(notice.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("opening the resume route moves no focus; Dismiss moves focus to the Round card heading", async () => {
+  it("opening the resume route moves no focus; Dismiss moves focus to the first unscored cell", async () => {
     await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_ONLY_SOFIA)] });
     expect(resumeNotice().contains(document.activeElement)).toBe(false);
     expect(document.activeElement).toBe(document.body);
@@ -128,10 +129,10 @@ describe("Resume: the notice", () => {
     fireEvent.click(dismissButton());
 
     expect(queryResumeNotice()).toBeNull();
-    expect(document.activeElement).toBe(roundHeading(1));
+    expect(document.activeElement).toBe(scoreCell("Jane Doe", 1));
   });
 
-  it("D4 an ended game opens with no resume notice and no score entry links", async () => {
+  it("D4 an ended game opens with no resume notice and no score inputs", async () => {
     await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_COMPLETE, ENDED_AT)] });
 
     expect(screen.getByText("This game has ended.")).toBeTruthy();
@@ -141,12 +142,11 @@ describe("Resume: the notice", () => {
 });
 
 describe("Resume: continuing play", () => {
-  it("AC2 after resuming a fully scored game, Next Round then a score for the new round is stored under that round and the total updates", async () => {
+  it("AC2 after resuming a fully scored game, Start round then a score for the new round is stored under that round and the total updates", async () => {
     const { local } = await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_COMPLETE)] });
 
-    fireEvent.click(screen.getByRole("button", { name: "Next Round" }));
-    fireEvent.click(screen.getByRole("link", { name: /^Enter score for Sofia/ }));
-    confirmPoints(7);
+    fireEvent.click(startRoundButton(2) as HTMLElement);
+    typeScore("Sofia", 2, "7");
 
     expect(storedScores(local)).toContainEqual({ player: "Sofia", round: 2, points: 7 });
     expect(storedScores(local)).toHaveLength(3);
@@ -156,21 +156,19 @@ describe("Resume: continuing play", () => {
   it("AC3 a score for a remaining player is stored under the same round and the round number does not change", async () => {
     const { local } = await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_ONLY_SOFIA)] });
 
-    fireEvent.click(screen.getByRole("link", { name: /^Enter score for Jane Doe/ }));
-    confirmPoints(9);
+    typeScore("Jane Doe", 1, "9");
 
     expect(storedScores(local)).toContainEqual({ player: "Jane Doe", round: 1, points: 9 });
     expect(storedScores(local)).toContainEqual({ player: "Sofia", round: 1, points: 3 });
     expect((local.read(GAME_KEY) as { round: number }).round).toBe(1);
-    expect(roundHeading(1)).toBeTruthy();
+    expect(roundHeader(1)).toBeTruthy();
   });
 
   it("AC4 a score added after resuming is written to localStorage and synced to the backend remote", async () => {
     const backend = createScriptedRemote();
     const { local } = await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_ONLY_SOFIA)], backend });
 
-    fireEvent.click(screen.getByRole("link", { name: /^Enter score for Jane Doe/ }));
-    confirmPoints(9);
+    typeScore("Jane Doe", 1, "9");
 
     expect(storedScores(local)).toContainEqual({ player: "Jane Doe", round: 1, points: 9 });
     await waitFor(() => expect(backend.puts.length).toBeGreaterThan(0));

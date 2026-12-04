@@ -6,10 +6,12 @@ import {
   FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY,
   LAST_PLAYER,
   LAST_PLAYER_TOTAL_WITHOUT_ROUND_TWENTY,
+  OPEN_ROUND,
   openLargeGame,
   totalLink,
 } from "../../tests/support/largeGameScreens";
-import { confirmPoints, scoreboardUrl, scoreEntryUrl, undoButton } from "../../tests/support/scoreEntryScreen";
+import { scoreboardUrl, undoButton } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -19,28 +21,27 @@ const STORED_GAME_KEY = "tallyboard.game:game-1";
 
 describe("Scoreboard while the backend never responds", () => {
   it("AC2 confirm completes and the total updates", async () => {
-    const { local } = await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
+    const { local } = await openLargeGame(scoreboardUrl);
 
-    confirmPoints(CONFIRMED_POINTS);
+    typeScore(FIRST_PLAYER, OPEN_ROUND, String(CONFIRMED_POINTS));
 
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();
     expect((local.read(STORED_GAME_KEY) as { scores: unknown[] }).scores).toHaveLength(12 * 19 + 2);
   });
 
   it("AC2 undo completes and the total returns", async () => {
-    await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
-    confirmPoints(CONFIRMED_POINTS);
+    await openLargeGame(scoreboardUrl);
+    typeScore(FIRST_PLAYER, OPEN_ROUND, String(CONFIRMED_POINTS));
 
     fireEvent.click(undoButton());
 
     expect(totalLink(FIRST_PLAYER, FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY)).toBeTruthy();
   });
 
-  it("AC2 delete completes and the total drops", async () => {
-    await openLargeGame(scoreEntryUrl(LAST_PLAYER));
+  it("AC2 clearing a cell completes and the total drops", async () => {
+    await openLargeGame(scoreboardUrl);
 
-    fireEvent.click(screen.getByRole("button", { name: /delete round 20 score/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+    typeScore(LAST_PLAYER, OPEN_ROUND, "");
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink(LAST_PLAYER, LAST_PLAYER_TOTAL_WITHOUT_ROUND_TWENTY)).toBeTruthy();

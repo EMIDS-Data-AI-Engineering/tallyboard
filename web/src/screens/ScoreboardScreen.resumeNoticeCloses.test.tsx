@@ -8,14 +8,14 @@ import { sessionWith } from "../../tests/support/scoreEntryScreen";
 afterEach(cleanup);
 
 describe("Resume notice closes when the session changes", () => {
-  it("closes after the Next Round prompt's start button and the new round shows", async () => {
+  it("closes after the Start round button and the new round shows", async () => {
     await openWithAutoSave(resumeUrl, { seed: [sessionWith(ROUND_ONE_COMPLETE)] });
     expect(queryResumeNotice()).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Start Round 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start round 2" }));
 
     expect(queryResumeNotice()).toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "Round 2" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Sofia, Round 2" })).toBeTruthy();
   });
 
   it("closes after Reset scores is confirmed", async () => {

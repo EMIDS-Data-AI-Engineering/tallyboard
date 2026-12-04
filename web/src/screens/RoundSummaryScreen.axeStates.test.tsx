@@ -46,9 +46,9 @@ describe("Round Summary accessibility across states", () => {
     await expectNoViolations(container);
   });
 
-  it("has no violations on the Scoreboard showing View Round Summary", async () => {
+  it("has no violations on the Scoreboard showing its Round Summary links", async () => {
     const { container } = await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FULLY_SCORED });
-    expect(screen.getByRole("link", { name: "View Round Summary" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Round 1" })).toBeTruthy();
     await expectNoViolations(container);
   });
 });

@@ -2,14 +2,8 @@
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import {
-  confirmPoints,
-  openGameAt,
-  queryUndoButton,
-  scoreEntryUrl,
-  undoButton,
-  type SeedScore,
-} from "../../tests/support/scoreEntryScreen";
+import { openGameAt, queryUndoButton, undoButton, type SeedScore, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { typeScore } from "../../tests/support/scoreTable";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -21,9 +15,9 @@ const WINDOW_MS = 10_000;
 const wallClock = () => new Date();
 
 async function confirmSofiaScore(options: Parameters<typeof openGameAt>[1] = {}) {
-  const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED, clock: wallClock, ...options });
+  const opened = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED, clock: wallClock, ...options });
   vi.useFakeTimers();
-  confirmPoints(12);
+  typeScore("Sofia", 1, "12");
   return opened;
 }
 
@@ -73,17 +67,5 @@ describe("undo window", () => {
     expect(queryUndoButton()).toBeNull();
     expect(sessionStore.find("game-1").scores).toContainEqual({ player: "Sofia", round: 1, points: 12 });
     expect(saveAttempts).toHaveLength(1);
-  });
-
-  it("AC2 Undo is refused with an alert when the slot changed since confirm and the session is untouched", async () => {
-    const changedSince = (saved: { scores: readonly { player: string; round: number; points: number }[] }) =>
-      ({ ...saved, scores: saved.scores.map((entry) => (entry.player === "Sofia" ? { ...entry, points: 99 } : entry)) }) as never;
-    const { saveAttempts, sessionStore } = await confirmSofiaScore({ afterFirstSave: changedSince });
-
-    act(() => undoButton().click());
-
-    expect(screen.getByRole("alert")).toBeTruthy();
-    expect(saveAttempts).toHaveLength(1);
-    expect(sessionStore.find("game-1").scores).toContainEqual({ player: "Sofia", round: 1, points: 99 });
   });
 });

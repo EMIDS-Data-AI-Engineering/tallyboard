@@ -11,7 +11,6 @@ import NotFoundScreen from "../screens/NotFoundScreen";
 import PlayerRegistryScreen from "../screens/PlayerRegistryScreen";
 import RoundSummaryScreen from "../screens/RoundSummaryScreen";
 import SavedGamesScreen from "../screens/SavedGamesScreen";
-import ScoreEntryScreen from "../screens/ScoreEntryScreen";
 import ScoreboardScreen from "../screens/ScoreboardScreen";
 import { ROUTE_PATHS } from "./routePaths";
 
@@ -27,7 +26,6 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = [
   { path: ROUTE_PATHS.savedGames, title: "Saved Games", element: <SavedGamesScreen /> },
   { path: ROUTE_PATHS.scoreboard, title: "Scoreboard", element: <ScoreboardScreen /> },
   { path: ROUTE_PATHS.addPlayers, title: "Add Players", element: <AddPlayersScreen /> },
-  { path: ROUTE_PATHS.scoreEntry, title: "Score Entry", element: <ScoreEntryScreen /> },
   { path: ROUTE_PATHS.roundSummary, title: "Round Summary", element: <RoundSummaryScreen /> },
   { path: ROUTE_PATHS.gameSummary, title: "Game Summary", element: <GameSummaryScreen /> },
   { path: ROUTE_PATHS.resumeGame, title: "Resume Game", element: <ScoreboardScreen resumed /> },

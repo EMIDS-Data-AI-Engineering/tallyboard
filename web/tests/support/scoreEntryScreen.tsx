@@ -1,6 +1,5 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { highestScoredRound, type GameSession } from "../../src/games/GameSession";
-import type { LocalStore } from "../../src/persistence/ports";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID, type SeededGameSessionStore } from "./routing";
 
@@ -28,8 +27,6 @@ export function sessionWith(scores: SeedScore[] = [], completedAt: string | null
 
 interface OpenOptions {
   round?: number;
-  /** Session-scoped store of dismissed round prompts; pass one store to several renders to share it. */
-  promptDismissals?: LocalStore;
   scores?: SeedScore[];
   completedAt?: string | null;
   failSaves?: boolean;
@@ -44,7 +41,7 @@ interface OpenOptions {
 /** Opens a route of the seeded game; the session store records every save attempt. */
 export async function openGameAt(
   path: string,
-  { scores = [], completedAt = null, failSaves = false, failSavesAfter, round, clock, afterFirstSave, promptDismissals = createInMemoryLocalStore() }: OpenOptions = {},
+  { scores = [], completedAt = null, failSaves = false, failSavesAfter, round, clock, afterFirstSave }: OpenOptions = {},
 ) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
   const inMemory = createInMemoryGameSessionStore();
@@ -59,26 +56,11 @@ export async function openGameAt(
       if (afterFirstSave && saveAttempts.length === 1) inMemory.save(afterFirstSave(session as GameSession));
     },
   };
-  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore, promptDismissals, clock });
-  return { ...view, sessionStore: sessionStore as SeededGameSessionStore, saveAttempts, promptDismissals };
+  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore, clock });
+  return { ...view, sessionStore: sessionStore as SeededGameSessionStore, saveAttempts };
 }
 
-export const scoreEntryUrl = (player: string, round?: number) =>
-  `/games/${SAMPLE_GAME_ID}/score?player=${encodeURIComponent(player)}${round === undefined ? "" : `&round=${round}`}`;
 export const scoreboardUrl = `/games/${SAMPLE_GAME_ID}`;
-
-export const pointsInput = () => screen.getByLabelText(/points|score/i, { selector: "input" }) as HTMLInputElement;
-export const confirmButton = () => screen.getByRole("button", { name: /confirm/i });
 
 export const undoButton = () => screen.getByRole("button", { name: /^undo\b/i });
 export const queryUndoButton = () => screen.queryByRole("button", { name: /^undo\b/i });
-export const roundCell = (player: string, round: number) =>
-  screen.getByRole("link", { name: new RegExp(`^Edit ${player}'s Round ${round} score, `) });
-
-/** Types points on the open Score Entry screen and confirms, answering the overwrite panel when it appears. */
-export function confirmPoints(points: number) {
-  fireEvent.change(pointsInput(), { target: { value: String(points) } });
-  fireEvent.click(confirmButton());
-  const overwrite = screen.queryByRole("button", { name: "Yes, overwrite" });
-  if (overwrite) fireEvent.click(overwrite);
-}

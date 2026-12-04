@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemoryLocalStore } from "../../tests/support/inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "../../tests/support/routing";
@@ -9,7 +9,6 @@ afterEach(cleanup);
 const sessionStoreModule = "../games/GameSessionStore";
 const SCOREBOARD_PATH = `/games/${SAMPLE_GAME_ID}`;
 const REGISTRY_KEY = "tallyboard.player-registry.v1";
-const BEGIN_GAME_LABEL = "Begin Game";
 
 async function openScoreboard(roster: string[], gameId = SAMPLE_GAME_ID) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
@@ -21,9 +20,8 @@ async function openScoreboard(roster: string[], gameId = SAMPLE_GAME_ID) {
 }
 
 const grid = () => screen.getByRole("region", { name: /confirmed players/i });
-const beginGame = () => screen.getByRole("button", { name: BEGIN_GAME_LABEL }) as HTMLButtonElement;
 const editButton = (name: string) => screen.getByRole("button", { name: `Edit name for ${name}` });
-const renameInput = () => screen.getByRole("textbox") as HTMLInputElement;
+const renameInput = () => screen.getByRole("textbox", { name: /^New name for/ }) as HTMLInputElement;
 const saveButton = () => screen.getByRole("button", { name: "Save" });
 
 function renameTo(newName: string) {
@@ -108,27 +106,5 @@ describe("Scoreboard rename", () => {
     renameTo("SOFIA");
     expect(screen.getByRole("alert").textContent).not.toBe("");
     expect(sessionStore.find(SAMPLE_GAME_ID).roster).toEqual(["Sofia", "Player One"]);
-  });
-});
-
-describe("Scoreboard Begin Game", () => {
-  it("AC3 shows an enabled Begin Game button when at least one player is listed", async () => {
-    await openScoreboard(["Sofia"]);
-
-    expect(beginGame().disabled).toBe(false);
-  });
-
-  it("AC3 Begin Game navigates to score entry", async () => {
-    const { router } = await openScoreboard(["Sofia"]);
-
-    await act(async () => fireEvent.click(beginGame()));
-
-    expect(router.state.location.pathname).toBe(`/games/${SAMPLE_GAME_ID}/score`);
-  });
-
-  it("AC3 Begin Game is disabled when the roster is empty", async () => {
-    await openScoreboard([]);
-
-    expect(beginGame().disabled).toBe(true);
   });
 });

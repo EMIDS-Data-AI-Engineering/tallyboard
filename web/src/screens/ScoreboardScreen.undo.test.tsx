@@ -2,15 +2,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
-import {
-  confirmPoints,
-  openGameAt,
-  queryUndoButton,
-  scoreEntryUrl,
-  sessionWith,
-  undoButton,
-  type SeedScore,
-} from "../../tests/support/scoreEntryScreen";
+import { openGameAt, queryUndoButton, sessionWith, undoButton, type SeedScore, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { totalCell, typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
@@ -21,30 +14,26 @@ const SOFIA_TEN_JANE_FOUR: SeedScore[] = [
 const ONLY_JANE_SCORED: SeedScore[] = [{ player: "Jane Doe", round: 1, points: 4 }];
 
 const savedNotice = () => visibleNoticeBox(/Saved Sofia's Round 1 score/);
-const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for Sofia, total ${total}(, leader)?$`) });
+const sofiaTotalLink = (total: number) => totalCell("Sofia", total);
 
 async function overwriteSofiaWith(points: number) {
-  const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });
-  confirmPoints(points);
+  const opened = await openGameAt(scoreboardUrl, { scores: SOFIA_TEN_JANE_FOUR });
+  typeScore("Sofia", 1, String(points));
   return opened;
 }
 
 async function enterFirstScoreForSofia(points: number) {
-  const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-  confirmPoints(points);
+  const opened = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED });
+  typeScore("Sofia", 1, String(points));
   return opened;
 }
 
 describe("Scoreboard undo after a confirmed score", () => {
-  it("AC1 confirming a score on Score Entry shows an Undo action on the Scoreboard under the Round card", async () => {
-    const { router } = await enterFirstScoreForSofia(12);
+  it("AC1 saving a score in the table shows an Undo action above the table", async () => {
+    await enterFirstScoreForSofia(12);
 
-    expect(router.state.location.pathname).toBe("/games/game-1");
     expect(undoButton()).toBeTruthy();
-    const roundHeading = screen.getByRole("heading", { level: 2, name: "Round 1" });
-    const playersHeading = screen.getByRole("heading", { level: 2, name: "Confirmed players" });
-    expect(roundHeading.compareDocumentPosition(savedNotice()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(savedNotice().compareDocumentPosition(playersHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(savedNotice().compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("AC1 the notice announces the saved score and new total politely and names the Undo target", async () => {
@@ -108,8 +97,8 @@ describe("Scoreboard undo after a confirmed score", () => {
   });
 
   it("AC2 a failed save on undo shows an alert and leaves the score as confirmed", async () => {
-    const { sessionStore } = await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
-    confirmPoints(12);
+    const { sessionStore } = await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
+    typeScore("Sofia", 1, "12");
 
     fireEvent.click(undoButton());
 

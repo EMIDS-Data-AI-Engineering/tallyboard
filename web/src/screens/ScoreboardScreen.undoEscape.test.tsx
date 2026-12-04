@@ -1,17 +1,18 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { confirmPoints, openGameAt, queryUndoButton, scoreEntryUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { openGameAt, queryUndoButton, undoButton, type SeedScore, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
+import { totalCell, typeScore } from "../../tests/support/scoreTable";
 
 afterEach(cleanup);
 
 const ONLY_JANE_SCORED: SeedScore[] = [{ player: "Jane Doe", round: 1, points: 4 }];
-const roundHeading = () => screen.getByRole("heading", { level: 2, name: "Round 1" });
+const roundHeading = () => screen.getByRole("heading", { level: 2, name: "Live standings" });
 const pressEscapeOnFocused = () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
 
 async function showSavedNotice() {
-  await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-  confirmPoints(12);
+  await openGameAt(scoreboardUrl, { scores: ONLY_JANE_SCORED });
+  typeScore("Sofia", 1, "12");
   undoButton().focus();
 }
 
@@ -23,10 +24,10 @@ describe("Escape on the Scoreboard undo notice", () => {
 
     expect(queryUndoButton()).toBeNull();
     expect(screen.queryByText(/Saved Sofia's Round 1 score/)).toBeNull();
-    expect(screen.getByRole("link", { name: /^Enter score for Sofia, total 12/ })).toBeTruthy();
+    expect(totalCell("Sofia", 12)).toBeTruthy();
   });
 
-  it("AC1 focus moves to the round heading instead of falling to the page", async () => {
+  it("AC1 focus moves to the Live standings heading instead of falling to the page", async () => {
     await showSavedNotice();
 
     pressEscapeOnFocused();
