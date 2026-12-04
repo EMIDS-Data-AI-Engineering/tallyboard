@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { playerStandings } from "../games/playerStandings";
 import { FIRST_PLAYER, FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY, openLargeGame, totalLink } from "../../tests/support/largeGameScreens";
-import { confirmPoints, scoreEntryUrl, undoButton } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, scoreCellTarget, undoButton } from "../../tests/support/scoreEntryScreen";
 
 vi.mock("../games/playerStandings", async (importOriginal) => {
   const original = await importOriginal<typeof import("../games/playerStandings")>();
@@ -19,9 +19,9 @@ const TOTAL_AFTER_CONFIRM = FIRST_PLAYER_TOTAL_BEFORE_ROUND_TWENTY + CONFIRMED_P
 
 describe("Scoreboard total after a confirmed score", () => {
   it("AC1 shows the new total straight after confirming, with no timers or waiting", async () => {
-    await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
+    await openLargeGame(scoreCellTarget(FIRST_PLAYER));
 
-    confirmPoints(CONFIRMED_POINTS);
+    typeIntoTarget(CONFIRMED_POINTS);
 
     expect(screen.getByRole("heading", { level: 1, name: "Scoreboard" })).toBeTruthy();
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();
@@ -29,8 +29,8 @@ describe("Scoreboard total after a confirmed score", () => {
   });
 
   it("AC1 restores the previous total straight after undo", async () => {
-    await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
-    confirmPoints(CONFIRMED_POINTS);
+    await openLargeGame(scoreCellTarget(FIRST_PLAYER));
+    typeIntoTarget(CONFIRMED_POINTS);
 
     fireEvent.click(undoButton());
 
@@ -39,10 +39,10 @@ describe("Scoreboard total after a confirmed score", () => {
   });
 
   it("AC1 shows the updated total well within the budget on a 12-player, 20-round game", async () => {
-    await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
+    await openLargeGame(scoreCellTarget(FIRST_PLAYER));
     standingsPass.mockClear();
 
-    confirmPoints(CONFIRMED_POINTS);
+    typeIntoTarget(CONFIRMED_POINTS);
 
     expect(standingsPass).toHaveBeenCalledTimes(1);
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();

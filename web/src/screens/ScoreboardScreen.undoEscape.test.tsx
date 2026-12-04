@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { confirmPoints, openGameAt, queryUndoButton, scoreEntryUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, openGameAt, queryUndoButton, scoreCellTarget, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -10,8 +10,8 @@ const roundHeading = () => screen.getByRole("heading", { level: 2, name: "Round 
 const pressEscapeOnFocused = () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
 
 async function showSavedNotice() {
-  await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-  confirmPoints(12);
+  await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED });
+  typeIntoTarget(12);
   undoButton().focus();
 }
 

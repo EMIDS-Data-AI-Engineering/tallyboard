@@ -30,7 +30,6 @@ export const SCREEN_EXPECTATIONS: ReadonlyArray<readonly [string, string]> = [
   ["Saved Games", "/games"],
   ["Scoreboard", `/games/${SAMPLE_GAME_ID}`],
   ["Add Players", `/games/${SAMPLE_GAME_ID}/players`],
-  ["Score Entry", `/games/${SAMPLE_GAME_ID}/score`],
   ["Round Summary", `/games/${SAMPLE_GAME_ID}/rounds/2`],
   ["Game Summary", `/games/${SAMPLE_GAME_ID}/summary`],
   ["Scoreboard", `/games/${SAMPLE_GAME_ID}/resume`],
@@ -47,8 +46,6 @@ export interface RenderOptions {
   store?: LocalStore;
   /** Game session store, optionally pre-seeded (for example with a confirmed roster). Defaults to a fresh in-memory store. */
   sessionStore?: GameSessionStore;
-  /** Session-scoped store of dismissed round prompts. Defaults to a fresh in-memory store. */
-  promptDismissals?: LocalStore;
   /** Clock the game setup reads. Defaults to a fixed time. */
   clock?: () => Date;
   /** Per-game save status board; defaults to the provider's own fresh board. */
@@ -75,14 +72,13 @@ async function withPlayerRegistry(store: LocalStore, children: ReactElement): Pr
 async function withGameSetup(
   children: ReactElement,
   sessionStore?: GameSessionStore,
-  promptDismissals: LocalStore = createInMemoryLocalStore(),
   clock: () => Date = () => FIXED_NOW,
   extras: Record<string, unknown> = {},
 ): Promise<ReactElement> {
   try {
     const { GameSetupProvider } = await import(/* @vite-ignore */ gameSetupContextModule);
     const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ gameSessionStoreModule);
-    const setup = { store: sessionStore ?? createInMemoryGameSessionStore(), clock, generateId: () => CREATED_GAME_ID, promptDismissals, ...extras };
+    const setup = { store: sessionStore ?? createInMemoryGameSessionStore(), clock, generateId: () => CREATED_GAME_ID, ...extras };
     return createElement(GameSetupProvider, setup, children);
   } catch {
     // Games modules not built yet: render without a provider so unrelated route tests keep running.
@@ -93,7 +89,7 @@ async function withGameSetup(
 export async function renderAt(
   path: string,
   savedGames: readonly unknown[] = [],
-  { store = createInMemoryLocalStore(), sessionStore, promptDismissals, clock, saveStatus, backup, catalog: catalogOverride, retention: retentionOverride }: RenderOptions = {},
+  { store = createInMemoryLocalStore(), sessionStore, clock, saveStatus, backup, catalog: catalogOverride, retention: retentionOverride }: RenderOptions = {},
 ) {
   const { createMemoryRouter, RouterProvider } = await import(/* @vite-ignore */ routerPackage);
   const { appRoutes } = await import(/* @vite-ignore */ routeTableModule);
@@ -109,7 +105,7 @@ export async function renderAt(
     { catalog },
     createElement(SavedGameRetentionProvider, { retention }, createElement(RouterProvider, { router })),
   );
-  const view = render(await withGameSetup(await withPlayerRegistry(store, routed), sessionStore, promptDismissals, clock, definedOnly({ saveStatus, backup })));
+  const view = render(await withGameSetup(await withPlayerRegistry(store, routed), sessionStore, clock, definedOnly({ saveStatus, backup })));
   return { router, store, sessionStore: sessionStore as SeededGameSessionStore, ...view };
 }
 

@@ -47,8 +47,7 @@ export async function openLargeGame(path: string, backend = createStalledBackend
   return { ...view, stalled: backend };
 }
 
-export const totalLink = (player: string, total: number) =>
-  screen.queryByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}(, leader)?$`) });
+export { totalCell as totalLink } from "./scoreTable";
 
 export function loadingIndicators() {
   return [

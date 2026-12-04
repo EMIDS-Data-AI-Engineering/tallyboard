@@ -6,7 +6,7 @@ import {
   openGameAt,
   pointsInput,
   scoreboardUrl,
-  scoreEntryUrl,
+  scoreCellTarget,
   type SeedScore,
 } from "../../tests/support/scoreEntryScreen";
 
@@ -99,7 +99,7 @@ describe("Scoreboard cumulative totals", () => {
   });
 
   it("AC4 overwriting a score through Score Entry recalculates the Scoreboard total", async () => {
-    const { router } = await openGameAt(scoreEntryUrl("Sofia"), { scores: [{ player: "Sofia", round: 1, points: 10 }] });
+    const { router } = await openGameAt(scoreCellTarget("Sofia"), { scores: [{ player: "Sofia", round: 1, points: 10 }] });
 
     fireEvent.change(pointsInput(), { target: { value: "-3" } });
     fireEvent.click(confirmButton());
@@ -110,7 +110,7 @@ describe("Scoreboard cumulative totals", () => {
   });
 
   it("AC4 deleting a score through Score Entry recalculates the Scoreboard total", async () => {
-    const { router } = await openGameAt(scoreEntryUrl("Sofia"), {
+    const { router } = await openGameAt(scoreCellTarget("Sofia"), {
       scores: [
         { player: "Sofia", round: 1, points: 10 },
         { player: "Sofia", round: 2, points: 5 },

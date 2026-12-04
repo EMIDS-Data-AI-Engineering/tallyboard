@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { JANE_LEADS } from "../../tests/support/gameSummaryScreen";
-import { confirmPoints, openGameAt, scoreboardUrl, scoreEntryUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, openGameAt, scoreboardUrl, scoreCellTarget, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -24,8 +24,8 @@ describe("Announcements reach the screen reader without navigation", () => {
   });
 
   it("AC3 a confirmed score is announced by a polite region and not by the visible box", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-    confirmPoints(12);
+    await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED });
+    typeIntoTarget(12);
 
     const regions = announcing(/Saved Sofia's Round 1 score: 12\. Total 12\./);
 
@@ -36,8 +36,8 @@ describe("Announcements reach the screen reader without navigation", () => {
   });
 
   it("AC3 an undo is announced in the same region that announced the save", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-    confirmPoints(12);
+    await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED });
+    typeIntoTarget(12);
     const region = announcing(/Saved Sofia/)[0];
 
     fireEvent.click(undoButton());

@@ -31,8 +31,6 @@ const gameSetup = {
   store: createAutoSavingGameSessionStore({ persistence, board: saveStatus, clock }),
   clock,
   generateId: () => crypto.randomUUID(),
-  // Dismissed round prompts last for the browser session only.
-  promptDismissals: createLocalStorageStore(window.sessionStorage),
   saveStatus,
   backup: createSyncedGameBackup({ persistence, board: saveStatus, clock }),
 };

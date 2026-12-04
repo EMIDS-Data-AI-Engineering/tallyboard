@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemoryLocalStore } from "../../tests/support/inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID } from "../../tests/support/routing";
-import { confirmPoints, openGameAt, scoreEntryUrl, scoreboardUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, openGameAt, scoreCellTarget, scoreboardUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -65,16 +65,16 @@ describe("Scoreboard leader highlight", () => {
   });
 
   it("AC2 a score saved through Score Entry that changes the lead moves the highlight on return to the Scoreboard", async () => {
-    await openGameAt(scoreEntryUrl("Jane Doe"), { scores: JANE_FOUR_SOFIA_THREE });
-    confirmPoints(20);
+    await openGameAt(scoreCellTarget("Jane Doe"), { scores: JANE_FOUR_SOFIA_THREE });
+    typeIntoTarget(20);
 
     expect(isLeader("Jane Doe")).toBe(true);
     expect(isLeader("Sofia")).toBe(false);
   });
 
   it("AC2 Undo of that score moves the highlight back to the previous leader", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
-    confirmPoints(10);
+    await openGameAt(scoreCellTarget("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
+    typeIntoTarget(10);
     expect(isLeader("Sofia")).toBe(true);
 
     fireEvent.click(undoButton());
@@ -128,10 +128,10 @@ describe("Scoreboard leader highlight", () => {
   });
 
   it("the Score Entry screen shows no leader highlight, only the Scoreboard it returns to", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
+    await openGameAt(scoreCellTarget("Sofia"), { scores: JANE_FOUR_SOFIA_THREE });
     expect(screen.queryByText("Leader")).toBeNull();
 
-    confirmPoints(50);
+    typeIntoTarget(50);
 
     expect(isLeader("Sofia")).toBe(true);
   });

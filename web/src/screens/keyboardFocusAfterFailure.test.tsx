@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { JANE_LEADS } from "../../tests/support/gameSummaryScreen";
-import { openGameAt, scoreboardUrl, scoreEntryUrl } from "../../tests/support/scoreEntryScreen";
+import { openGameAt, scoreboardUrl, scoreCellTarget } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -23,7 +23,7 @@ describe("Keyboard focus after a failed action", () => {
   });
 
   it("AC1 a failed score delete puts focus on the Delete button, with the failure still announced", async () => {
-    await openGameAt(scoreEntryUrl("Sofia"), { scores: SOFIA_TWO_ROUNDS, failSaves: true });
+    await openGameAt(scoreCellTarget("Sofia"), { scores: SOFIA_TWO_ROUNDS, failSaves: true });
     fireEvent.click(screen.getByRole("button", { name: /delete round 2 score/i }));
 
     fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));

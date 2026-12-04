@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
 import { flushPromises } from "../../tests/support/failingStores";
 import { roundSummaryUrl, TWO_ROUNDS_FULLY_SCORED } from "../../tests/support/roundSummaryScreen";
-import { confirmPoints, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { scoreCellTarget, typeIntoTarget, sessionWith } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -16,7 +16,8 @@ describe("Round Summary auto-save", () => {
     view.backend.setMode("fail");
 
     fireEvent.click(screen.getByRole("link", { name: /edit sofia's round 2 score/i }));
-    confirmPoints(20);
+    scoreCellTarget("Sofia", 2);
+    typeIntoTarget(20);
     await flushPromises();
 
     expect((await screen.findByRole("alert")).textContent).toMatch(/backup copy could not be updated/i);

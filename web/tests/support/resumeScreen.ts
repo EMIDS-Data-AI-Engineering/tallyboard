@@ -27,5 +27,6 @@ export function resumeNotice(): HTMLElement {
 }
 
 export const dismissButton = () => screen.getByRole("button", { name: "Dismiss" });
-export const totalLink = (player: string, total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}\\b`) });
-export const entryLinks = () => screen.queryAllByRole("link", { name: /^Enter score for / });
+export { totalCell as totalLink } from "./scoreTable";
+/** Every score cell input of the table. */
+export const entryLinks = () => screen.queryAllByRole("textbox");

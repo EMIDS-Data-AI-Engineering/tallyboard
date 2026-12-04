@@ -3,10 +3,10 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
 import {
-  confirmPoints,
+  typeIntoTarget,
   openGameAt,
   queryUndoButton,
-  scoreEntryUrl,
+  scoreCellTarget,
   sessionWith,
   undoButton,
   type SeedScore,
@@ -24,14 +24,14 @@ const savedNotice = () => visibleNoticeBox(/Saved Sofia's Round 1 score/);
 const sofiaTotalLink = (total: number) => screen.queryByRole("link", { name: new RegExp(`^Enter score for Sofia, total ${total}(, leader)?$`) });
 
 async function overwriteSofiaWith(points: number) {
-  const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });
-  confirmPoints(points);
+  const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: SOFIA_TEN_JANE_FOUR });
+  typeIntoTarget(points);
   return opened;
 }
 
 async function enterFirstScoreForSofia(points: number) {
-  const opened = await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED });
-  confirmPoints(points);
+  const opened = await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED });
+  typeIntoTarget(points);
   return opened;
 }
 
@@ -108,8 +108,8 @@ describe("Scoreboard undo after a confirmed score", () => {
   });
 
   it("AC2 a failed save on undo shows an alert and leaves the score as confirmed", async () => {
-    const { sessionStore } = await openGameAt(scoreEntryUrl("Sofia"), { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
-    confirmPoints(12);
+    const { sessionStore } = await openGameAt(scoreCellTarget("Sofia"), { scores: ONLY_JANE_SCORED, failSavesAfter: 1 });
+    typeIntoTarget(12);
 
     fireEvent.click(undoButton());
 

@@ -22,17 +22,15 @@ async function openScoreboard(completedAt: string | null) {
 }
 
 describe("Scoreboard roster controls once the game has ended", () => {
-  it("offers no Begin Game button or rename controls", async () => {
+  it("offers no rename controls", async () => {
     await openScoreboard("2026-01-05T10:00:00.000Z");
 
-    expect(screen.queryByRole("button", { name: "Begin Game" })).toBeNull();
     expect(screen.queryByRole("button", { name: /edit name for/i })).toBeNull();
   });
 
-  it("keeps Begin Game and rename controls while the game is active", async () => {
+  it("keeps rename controls while the game is active", async () => {
     await openScoreboard(null);
 
-    expect(screen.getByRole("button", { name: "Begin Game" })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /edit name for/i })).toHaveLength(2);
   });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { confirmPoints, openGameAt, queryUndoButton, scoreEntryUrl, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, openGameAt, queryUndoButton, scoreCellTarget, undoButton, type SeedScore } from "../../tests/support/scoreEntryScreen";
 import { announcerFor, visibleNoticeBox } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
@@ -17,8 +17,8 @@ const startRoundPrompt = () => screen.getByRole("status", { name: "Start Round 2
 const roundHeading = (round: number) => screen.getByRole("heading", { level: 2, name: `Round ${round}` });
 
 async function scoreJaneLast() {
-  const opened = await openGameAt(scoreEntryUrl("Jane Doe"), { scores: ONLY_SOFIA_SCORED });
-  confirmPoints(5);
+  const opened = await openGameAt(scoreCellTarget("Jane Doe"), { scores: ONLY_SOFIA_SCORED });
+  typeIntoTarget(5);
   return opened;
 }
 
@@ -64,8 +64,8 @@ describe("undo notice beside the all-scored prompt", () => {
   });
 
   it("AC2 undoing a first entry in an advanced round leaves session.round unchanged", async () => {
-    const { sessionStore } = await openGameAt(scoreEntryUrl("Sofia"), { scores: ROUND_ONE_FULLY_SCORED, round: 2 });
-    confirmPoints(6);
+    const { sessionStore } = await openGameAt(scoreCellTarget("Sofia"), { scores: ROUND_ONE_FULLY_SCORED, round: 2 });
+    typeIntoTarget(6);
 
     fireEvent.click(undoButton());
 

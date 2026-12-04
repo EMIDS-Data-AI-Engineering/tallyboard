@@ -9,7 +9,7 @@ import {
   openLargeGame,
   totalLink,
 } from "../../tests/support/largeGameScreens";
-import { confirmPoints, scoreboardUrl, scoreEntryUrl, undoButton } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, scoreboardUrl, scoreCellTarget, undoButton } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -19,17 +19,17 @@ const STORED_GAME_KEY = "tallyboard.game:game-1";
 
 describe("Scoreboard while the backend never responds", () => {
   it("AC2 confirm completes and the total updates", async () => {
-    const { local } = await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
+    const { local } = await openLargeGame(scoreCellTarget(FIRST_PLAYER));
 
-    confirmPoints(CONFIRMED_POINTS);
+    typeIntoTarget(CONFIRMED_POINTS);
 
     expect(totalLink(FIRST_PLAYER, TOTAL_AFTER_CONFIRM)).toBeTruthy();
     expect((local.read(STORED_GAME_KEY) as { scores: unknown[] }).scores).toHaveLength(12 * 19 + 2);
   });
 
   it("AC2 undo completes and the total returns", async () => {
-    await openLargeGame(scoreEntryUrl(FIRST_PLAYER));
-    confirmPoints(CONFIRMED_POINTS);
+    await openLargeGame(scoreCellTarget(FIRST_PLAYER));
+    typeIntoTarget(CONFIRMED_POINTS);
 
     fireEvent.click(undoButton());
 
@@ -37,7 +37,7 @@ describe("Scoreboard while the backend never responds", () => {
   });
 
   it("AC2 delete completes and the total drops", async () => {
-    await openLargeGame(scoreEntryUrl(LAST_PLAYER));
+    await openLargeGame(scoreCellTarget(LAST_PLAYER));
 
     fireEvent.click(screen.getByRole("button", { name: /delete round 20 score/i }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));

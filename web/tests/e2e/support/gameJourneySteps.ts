@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
-import { confirmPoints } from "../../support/scoreEntryScreen";
+import { typeIntoTarget } from "../../support/scoreEntryScreen";
 
 export const GAME_KEY_PREFIX = "tallyboard.game:";
 
@@ -34,7 +34,7 @@ export async function createGameWithPlayers(sessionName: string, players: string
 async function scorePlayer(player: string, points: number) {
   fireEvent.click(await screen.findByRole("link", { name: new RegExp(`^Enter score for ${player}, total `) }));
   await screen.findByRole("heading", { level: 1, name: /score entry/i });
-  confirmPoints(points);
+  typeIntoTarget(points);
   await findScoreboard();
 }
 

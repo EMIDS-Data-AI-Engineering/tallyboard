@@ -39,3 +39,12 @@ export function cellErrorText(player: string, round: number) {
   const describedBy = scoreCell(player, round).getAttribute("aria-describedby");
   return describedBy ? (document.getElementById(describedBy)?.textContent ?? "") : "";
 }
+
+/** The player's Total cell when it shows exactly this total; null otherwise. */
+export function totalCell(player: string, total: number): HTMLElement | null {
+  const row = screen.queryByRole("rowheader", { name: new RegExp(`^${player}\\b`) })?.closest("tr");
+  if (!row) return null;
+  const cells = within(row as HTMLElement).getAllByRole("cell");
+  const last = cells[cells.length - 1];
+  return last.textContent?.trim() === String(total) ? last : null;
+}

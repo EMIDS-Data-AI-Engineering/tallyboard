@@ -1,6 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { highestScoredRound, type GameSession } from "../../src/games/GameSession";
-import type { LocalStore } from "../../src/persistence/ports";
 import { createInMemoryLocalStore } from "./inMemoryLocalStore";
 import { renderAt, SAMPLE_GAME_ID, type SeededGameSessionStore } from "./routing";
 
@@ -28,8 +27,6 @@ export function sessionWith(scores: SeedScore[] = [], completedAt: string | null
 
 interface OpenOptions {
   round?: number;
-  /** Session-scoped store of dismissed round prompts; pass one store to several renders to share it. */
-  promptDismissals?: LocalStore;
   scores?: SeedScore[];
   completedAt?: string | null;
   failSaves?: boolean;
@@ -44,7 +41,7 @@ interface OpenOptions {
 /** Opens a route of the seeded game; the session store records every save attempt. */
 export async function openGameAt(
   path: string,
-  { scores = [], completedAt = null, failSaves = false, failSavesAfter, round, clock, afterFirstSave, promptDismissals = createInMemoryLocalStore() }: OpenOptions = {},
+  { scores = [], completedAt = null, failSaves = false, failSavesAfter, round, clock, afterFirstSave }: OpenOptions = {},
 ) {
   const { createInMemoryGameSessionStore } = await import(/* @vite-ignore */ sessionStoreModule);
   const inMemory = createInMemoryGameSessionStore();
@@ -59,26 +56,38 @@ export async function openGameAt(
       if (afterFirstSave && saveAttempts.length === 1) inMemory.save(afterFirstSave(session as GameSession));
     },
   };
-  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore, promptDismissals, clock });
-  return { ...view, sessionStore: sessionStore as SeededGameSessionStore, saveAttempts, promptDismissals };
+  const view = await renderAt(path, [], { store: createInMemoryLocalStore(), sessionStore, clock });
+  return { ...view, sessionStore: sessionStore as SeededGameSessionStore, saveAttempts };
 }
 
-export const scoreEntryUrl = (player: string, round?: number) =>
-  `/games/${SAMPLE_GAME_ID}/score?player=${encodeURIComponent(player)}${round === undefined ? "" : `&round=${round}`}`;
 export const scoreboardUrl = `/games/${SAMPLE_GAME_ID}`;
-
-export const pointsInput = () => screen.getByLabelText(/points|score/i, { selector: "input" }) as HTMLInputElement;
-export const confirmButton = () => screen.getByRole("button", { name: /confirm/i });
 
 export const undoButton = () => screen.getByRole("button", { name: /^undo\b/i });
 export const queryUndoButton = () => screen.queryByRole("button", { name: /^undo\b/i });
-export const roundCell = (player: string, round: number) =>
-  screen.getByRole("link", { name: new RegExp(`^Edit ${player}'s Round ${round} score, `) });
 
-/** Types points on the open Score Entry screen and confirms, answering the overwrite panel when it appears. */
-export function confirmPoints(points: number) {
-  fireEvent.change(pointsInput(), { target: { value: String(points) } });
-  fireEvent.click(confirmButton());
-  const overwrite = screen.queryByRole("button", { name: "Yes, overwrite" });
-  if (overwrite) fireEvent.click(overwrite);
+interface CellTarget {
+  player: string;
+  round?: number;
+}
+let cellTarget: CellTarget = { player: "" };
+
+/** Names the table cell the next typeIntoTarget call fills (round defaults to the player's latest round); returns the Scoreboard address to open. */
+export function scoreCellTarget(player: string, round?: number) {
+  cellTarget = { player, round };
+  return scoreboardUrl;
+}
+
+const latestRoundOf = (player: string): number => {
+  const rounds = screen.getAllByRole("textbox").map((input) => input.getAttribute("aria-label") ?? "");
+  const mine = rounds.filter((label) => label.startsWith(`${player}, Round `)).map((label) => Number(label.split("Round ")[1]));
+  return Math.max(...mine);
+};
+
+/** Types points into the targeted cell of the score table and leaves it, which saves the score. */
+export function typeIntoTarget(points: number) {
+  const { player, round = latestRoundOf(cellTarget.player) } = cellTarget;
+  const cell = screen.getByRole("textbox", { name: `${player}, Round ${round}` });
+  fireEvent.focus(cell);
+  fireEvent.change(cell, { target: { value: String(points) } });
+  fireEvent.blur(cell);
 }

@@ -2,16 +2,16 @@
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { openWithAutoSave } from "../../tests/support/autoSaveScreens";
-import { confirmPoints, scoreEntryUrl, scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
+import { typeIntoTarget, scoreCellTarget, scoreboardUrl, sessionWith } from "../../tests/support/scoreEntryScreen";
 import { visibleNoticeBox, visibleStatus } from "../../tests/support/visibleStatus";
 
 afterEach(cleanup);
 
 describe("Scoreboard auto-save status", () => {
   it("shows Saved with the save time in a role=status line directly under the heading after returning from Score Entry", async () => {
-    await openWithAutoSave(scoreEntryUrl("Sofia"), { seed: [sessionWith()] });
+    await openWithAutoSave(scoreCellTarget("Sofia"), { seed: [sessionWith()] });
 
-    confirmPoints(10);
+    typeIntoTarget(10);
 
     const status = visibleNoticeBox(/Saved Sofia's Round 1 score/);
     expect(status.textContent).toMatch(/Saved\s+09:07/);
