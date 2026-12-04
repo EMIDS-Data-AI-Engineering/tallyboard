@@ -14,6 +14,7 @@ import {
   historyIntro,
   notCompletedMessage,
 } from "./GameNotices";
+import ExportCsvButton from "./ExportCsvButton";
 import RoundByRoundTable from "./RoundByRoundTable";
 import { createdDateLabel } from "./savedTimeLabel";
 import { useRestoredGameSession, type RestoredGameLoad } from "./useRestoredGameSession";
@@ -35,6 +36,7 @@ function History({ session, breakdown, status }: { session: GameSession; breakdo
         <div>
           <StatusLabel session={session} completed={breakdown.completed} />
         </div>
+        <ExportCsvButton session={session} />
         <div className={CARD_SURFACE_CLASSES}>
           <RoundByRoundTable gameName={session.name} breakdown={breakdown} />
           {!breakdown.anyScoreEntered && <p className="mt-4 text-text-muted">{NO_SCORES_MESSAGE}</p>}

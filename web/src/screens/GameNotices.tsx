@@ -72,6 +72,8 @@ export const FINAL_TOTAL_LABEL = "Final total";
 export const TOTAL_SO_FAR_LABEL = "Total so far";
 export const NO_SCORES_MESSAGE = "No scores were entered.";
 export const HISTORY_ROUND_COLUMN_LABEL = "Round";
+export const EXPORT_CSV_LABEL = "Export CSV";
+export const EXPORT_CSV_FAILED_MESSAGE = "The CSV file could not be downloaded. Check that downloads are allowed in this browser and try again.";
 
 export const notCompletedMessage = (round: number): string =>
   `This game was not completed. It is still in progress (Round ${round}).`;
