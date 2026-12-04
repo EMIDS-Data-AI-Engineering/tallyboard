@@ -53,7 +53,7 @@ describe("screens save through the auto-saving store", () => {
     const { backend } = await openThroughAutoSavingStore(`/games/${SAMPLE_GAME_ID}`, { ...sessionWith(), roster: ["Sofa"] }, ["Sofa"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Edit name for Sofa" }));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Sofia" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^New name for/ }), { target: { value: "Sofia" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await backendCopyAfterAction(backend, SAMPLE_GAME_ID)).toMatchObject({ roster: ["Sofia"] });

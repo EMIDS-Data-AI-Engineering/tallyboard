@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { JANE_LEADS } from "../../tests/support/gameSummaryScreen";
-import { openGameAt, scoreboardUrl, scoreCellTarget } from "../../tests/support/scoreEntryScreen";
+import { scoreCell } from "../../tests/support/scoreTable";
+import { openGameAt, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
@@ -22,13 +23,16 @@ describe("Keyboard focus after a failed action", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "End Game" }));
   });
 
-  it("AC1 a failed score delete puts focus on the Delete button, with the failure still announced", async () => {
-    await openGameAt(scoreCellTarget("Sofia"), { scores: SOFIA_TWO_ROUNDS, failSaves: true });
-    fireEvent.click(screen.getByRole("button", { name: /delete round 2 score/i }));
+  it("AC1 a failed cell save announces the failure and keeps focus and the typed value in the cell", async () => {
+    await openGameAt(scoreboardUrl, { scores: SOFIA_TWO_ROUNDS, failSaves: true });
+    const cell = scoreCell("Sofia", 2);
+    cell.focus();
+    fireEvent.change(cell, { target: { value: "9" } });
 
-    fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+    fireEvent.keyDown(cell, { key: "Enter" });
 
     expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: /delete round 2 score/i }));
+    expect(document.activeElement).toBe(cell);
+    expect(cell.value).toBe("9");
   });
 });

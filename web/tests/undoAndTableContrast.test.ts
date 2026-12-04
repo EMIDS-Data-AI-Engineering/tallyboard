@@ -26,8 +26,8 @@ describe("undo notice and round table contrast", () => {
     expect(contrastRatio(token("secondary"), token("surface"))).toBeGreaterThanOrEqual(UI_BOUNDARY_MINIMUM);
   });
 
-  it("AC4 round table cell, link and focus colours meet WCAG contrast in the palette", () => {
-    const table = source("RoundScoresTable.tsx");
+  it("AC4 score table header, link and focus colours meet WCAG contrast in the palette", () => {
+    const table = source("ScoreTableHeader.tsx");
 
     expect(table).toContain("text-primary");
     expect(contrastRatio(token("text"), token("surface"))).toBeGreaterThanOrEqual(NORMAL_TEXT_MINIMUM);

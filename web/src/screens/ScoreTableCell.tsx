@@ -42,7 +42,7 @@ export default function ScoreTableCell({ player, round, value, error, onChange, 
         onKeyDown={handleKeyDown}
       />
       {error && (
-        <p id={errorId} className="mt-1 max-w-24 text-sm text-danger">
+        <p id={errorId} role="alert" className="mt-1 max-w-24 text-sm text-danger">
           {error}
         </p>
       )}

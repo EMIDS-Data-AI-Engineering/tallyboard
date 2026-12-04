@@ -29,14 +29,15 @@ export function useScoreTable(session: GameSession, onSaved: (session: GameSessi
         setErrors((current) => withValue(current, id, result.message));
         return false;
       }
+      if (result.kind !== "unchanged") store.save(result.session);
       setDrafts((current) => without(current, id));
       setErrors((current) => without(current, id));
       if (result.kind === "unchanged") return true;
-      store.save(result.session);
       latest.current = result.session;
       onSaved(result.session, result.change);
       return true;
     } catch {
+      setDrafts((current) => withValue(current, id, text));
       setErrors((current) => withValue(current, id, NOT_SAVED_MESSAGE));
       return false;
     }
