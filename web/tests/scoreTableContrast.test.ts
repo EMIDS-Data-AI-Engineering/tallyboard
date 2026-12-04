@@ -17,7 +17,7 @@ function token(name: string): string {
 describe("score table contrast", () => {
   it("AC8 the cell border and the sticky name cell background meet WCAG contrast", () => {
     expect(read("src/screens/ScoreTableCell.tsx")).toContain("border-text-muted");
-    expect(read("src/screens/ScoreTable.tsx")).toContain("sticky left-0 z-10 whitespace-nowrap bg-surface");
+    expect(read("src/screens/ScoreTable.tsx")).toContain("sticky left-0 z-10 max-w-[7rem] break-words bg-surface");
     expect(contrastRatio(token("text-muted"), token("surface"))).toBeGreaterThanOrEqual(UI_BOUNDARY_MINIMUM);
     expect(contrastRatio(token("text"), token("surface"))).toBeGreaterThanOrEqual(NORMAL_TEXT_MINIMUM);
   });
