@@ -19,7 +19,7 @@ function renderWithFailingRemoval() {
     { path: "/games/:gameId/players", element: createElement("h1", null, "Add Players") },
   ];
   const router = createMemoryRouter(routes, { initialEntries: ["/games/new"] });
-  const setup = { store: createLocalGameSessionStore(localStoreWith([])), clock: () => new Date(2026, 5, 1), generateId: () => "game-new", promptDismissals: localStoreWith([]) };
+  const setup = { store: createLocalGameSessionStore(localStoreWith([])), clock: () => new Date(2026, 5, 1), generateId: () => "game-new" };
   render(
     <GameSetupProvider {...setup}>
       <SavedGameRetentionProvider retention={retention}>

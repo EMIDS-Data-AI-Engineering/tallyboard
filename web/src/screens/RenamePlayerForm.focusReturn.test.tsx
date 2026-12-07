@@ -20,7 +20,7 @@ describe("Renaming a player from the Scoreboard by keyboard", () => {
   it("AC1 Save returns focus to the renamed player's Edit button", async () => {
     await openGameAt(scoreboardUrl);
     fireEvent.click(editButton("Sofia"));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Sofie" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^New name for/ }), { target: { value: "Sofie" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 

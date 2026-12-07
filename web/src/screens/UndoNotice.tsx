@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import { Button } from "../components/Button";
 import type { ScoreChange } from "../games/ScoreChange";
 import { autoSavedMessage } from "./GameNotices";
-import { ROUND_HEADING_ID } from "./RoundProgress";
+import { STANDINGS_HEADING_ID } from "./scoreCellId";
 import { useUndoWindow } from "./useUndoWindow";
 
 export type UndoNoticeState = { kind: "saved" | "undone"; change: ScoreChange };
@@ -20,13 +20,18 @@ interface UndoNoticeProps {
   onExpire: () => void;
 }
 
-function savedMessage({ player, round, recorded }: ScoreChange, total: number): string {
+function savedMessage({ player, round, previous, recorded }: ScoreChange, total: number): string {
+  if (recorded === null) return `Cleared ${player}'s Round ${round} score (was ${previous}). Total ${total}.`;
   return `Saved ${player}'s Round ${round} score: ${recorded}. Total ${total}.`;
 }
 
 function undoneMessage({ player, round, previous }: ScoreChange, total: number): string {
   const outcome = previous === null ? "was removed" : `is back to ${previous}`;
   return `Undone. ${player}'s Round ${round} score ${outcome}. Total ${total}.`;
+}
+
+function undoLabel({ player, round, recorded }: ScoreChange): string {
+  return recorded === null ? `Undo clearing ${player}'s Round ${round} score` : `Undo ${player}'s Round ${round} score of ${recorded}`;
 }
 
 /** What the screen reader announces for this notice; spoken by the screen's LiveRegion. */
@@ -50,7 +55,7 @@ export default function UndoNotice({ notice, total, failed, savedAt, onUndo, onE
   function dismissOnEscape(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Escape") return;
     onExpire();
-    document.getElementById(ROUND_HEADING_ID)?.focus();
+    document.getElementById(STANDINGS_HEADING_ID)?.focus();
   }
 
   return (
@@ -68,7 +73,7 @@ export default function UndoNotice({ notice, total, failed, savedAt, onUndo, onE
           variant="secondary"
           className="mt-3"
           onClick={onUndo}
-          aria-label={`Undo ${change.player}'s Round ${change.round} score of ${change.recorded}`}
+          aria-label={undoLabel(change)}
         >
           Undo
         </Button>

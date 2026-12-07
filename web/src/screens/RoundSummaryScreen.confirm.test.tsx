@@ -17,7 +17,7 @@ describe("Round Summary confirmation", () => {
     expect(router.state.location.pathname).toBe("/games/game-1");
     expect(saveAttempts).toHaveLength(1);
     expect((saveAttempts[0] as { round: number }).round).toBe(3);
-    expect(await screen.findByRole("heading", { level: 2, name: "Round 3" })).toBeTruthy();
+    expect(await screen.findByRole("textbox", { name: "Sofia, Round 3" })).toBeTruthy();
   });
 
   it("AC3 offers no confirmation while a player is unscored and says why", async () => {

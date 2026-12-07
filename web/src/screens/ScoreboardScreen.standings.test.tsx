@@ -63,7 +63,7 @@ describe("Scoreboard live standings", () => {
     await openScoreboard(roster);
 
     for (const name of roster) {
-      expect(cardOf(name, roster).textContent).toMatch(/\b0\b/);
+      expect(cardOf(name, roster).textContent).toMatch(/0$/);
     }
   });
 

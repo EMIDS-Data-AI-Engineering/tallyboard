@@ -22,12 +22,12 @@ describe("AppLayout", () => {
   });
 
   it.each([...SCREEN_EXPECTATIONS.map(([, path]) => path), "/no-such-screen"])(
-    "renders the app header with a New game link on %s",
+    "renders the app header with only the Tallyboard link on %s",
     async (path) => {
       await renderAt(path);
 
       expect(screen.getByRole("banner").textContent).toContain("Tallyboard");
-      expect(screen.getByRole("link", { name: "New game" }).getAttribute("href")).toBe("/games/new");
+      expect(screen.queryByRole("link", { name: "New game" })).toBeNull();
     },
   );
 

@@ -8,8 +8,6 @@ export interface GameSetup {
   store: GameSessionStore;
   clock: () => Date;
   generateId: () => string;
-  /** Session-scoped store remembering which round prompts the scorekeeper dismissed. */
-  promptDismissals: LocalStore;
   /** The latest save status per game. */
   saveStatus: SaveStatusBoard;
   /** The backup copy: Retry and restore. */

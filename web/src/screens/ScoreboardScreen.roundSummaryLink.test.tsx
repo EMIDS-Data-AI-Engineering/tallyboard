@@ -1,53 +1,40 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ONLY_SOFIA_SCORED_IN_ROUND_TWO, ROUND_ONE_FULLY_SCORED, TWO_ROUNDS_FULLY_SCORED } from "../../tests/support/roundSummaryScreen";
+import { ROUND_ONE_FULLY_SCORED, TWO_ROUNDS_FULLY_SCORED } from "../../tests/support/roundSummaryScreen";
 import { openGameAt, scoreboardUrl } from "../../tests/support/scoreEntryScreen";
 
 afterEach(cleanup);
 
-const summaryLink = () => screen.queryByRole("link", { name: "View Round Summary" });
+const summaryLink = (round: number) => screen.getByRole("columnheader", { name: new RegExp(`Round ${round}`) }).querySelector("a");
 
-describe("Scoreboard View Round Summary link", () => {
-  it("AC1 shows the link when every player has a score for the round", async () => {
+describe("Scoreboard Round Summary links in the column headers", () => {
+  it("AC5 links the Round 1 header to its Round Summary", async () => {
     await openGameAt(scoreboardUrl, { scores: ROUND_ONE_FULLY_SCORED });
 
-    expect(summaryLink()?.getAttribute("href")).toBe("/games/game-1/rounds/1");
+    expect(summaryLink(1)?.getAttribute("href")).toBe("/games/game-1/rounds/1");
   });
 
-  it("AC1 hides the link while a player is unscored", async () => {
-    await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FULLY_SCORED });
-    expect(summaryLink()).toBeTruthy();
-    cleanup();
-
-    await openGameAt(scoreboardUrl, { scores: ONLY_SOFIA_SCORED_IN_ROUND_TWO });
-
-    expect(summaryLink()).toBeNull();
-  });
-
-  it("AC1 hides the link on an ended game", async () => {
-    await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FULLY_SCORED });
-    expect(summaryLink()).toBeTruthy();
-    cleanup();
-
+  it("AC5 keeps the links on an ended game", async () => {
     await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FULLY_SCORED, completedAt: "2026-01-05T10:00:00.000Z" });
 
-    expect(summaryLink()).toBeNull();
+    expect(summaryLink(2)?.getAttribute("href")).toBe("/games/game-1/rounds/2");
   });
 
-  it("AC1 opens the Round Summary for the current round", async () => {
+  it("AC5 opens the Round Summary for the current round", async () => {
     const { router } = await openGameAt(scoreboardUrl, { scores: TWO_ROUNDS_FULLY_SCORED });
 
-    fireEvent.click(summaryLink()!);
+    fireEvent.click(summaryLink(2) as HTMLElement);
 
     expect(router.state.location.pathname).toBe("/games/game-1/rounds/2");
     expect(await screen.findByRole("region", { name: /cumulative standings/i })).toBeTruthy();
   });
 
-  it("AC1 keeps Next Round beside the link", async () => {
+  it("AC4 keeps the Start round button beside the last round's link", async () => {
     await openGameAt(scoreboardUrl, { scores: ROUND_ONE_FULLY_SCORED });
 
-    expect(summaryLink()).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Next Round" })).toBeTruthy();
+    const header = screen.getByRole("columnheader", { name: /Round 1/ });
+    expect(header.querySelector("a")).toBeTruthy();
+    expect(header.querySelector("button")?.getAttribute("aria-label")).toBe("Start round 2");
   });
 });

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
-import { confirmPoints } from "../../support/scoreEntryScreen";
+import { totalCell, typeScore } from "../../support/scoreTable";
 
 export const GAME_KEY_PREFIX = "tallyboard.game:";
 
@@ -30,25 +30,23 @@ export async function createGameWithPlayers(sessionName: string, players: string
   await confirmPlayers();
 }
 
-/** Enters one player's points from the Scoreboard and returns to it. */
-async function scorePlayer(player: string, points: number) {
-  fireEvent.click(await screen.findByRole("link", { name: new RegExp(`^Enter score for ${player}, total `) }));
-  await screen.findByRole("heading", { level: 1, name: /score entry/i });
-  confirmPoints(points);
-  await findScoreboard();
+/** Types one player's points into their cell of the current round. */
+async function scorePlayer(player: string, round: number, points: number) {
+  await screen.findByRole("table");
+  typeScore(player, round, String(points));
 }
 
-export async function scoreRound(roundPoints: RoundPoints) {
-  for (const [player, points] of Object.entries(roundPoints)) await scorePlayer(player, points);
+export async function scoreRound(round: number, roundPoints: RoundPoints) {
+  for (const [player, points] of Object.entries(roundPoints)) await scorePlayer(player, round, points);
 }
 
 export async function startNextRound(round: number) {
-  fireEvent.click(await screen.findByRole("button", { name: `Start Round ${round}` }));
+  fireEvent.click(await screen.findByRole("button", { name: `Start round ${round}` }));
 }
 
 export async function expectTotals(totals: RoundPoints) {
   for (const [player, total] of Object.entries(totals)) {
-    await screen.findByRole("link", { name: new RegExp(`^Enter score for ${player}, total ${total}\\b`) });
+    await waitFor(() => expect(totalCell(player, total)).toBeTruthy());
   }
 }
 

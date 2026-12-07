@@ -3,7 +3,7 @@ import { CARD_HEADING_CLASSES } from "../components/cardHeading";
 import { CARD_SURFACE_CLASSES } from "../components/cardSurface";
 import { FOCUS_RING_CLASSES } from "../components/focusRing";
 import type { RoundSummaryRow } from "../games/roundSummary";
-import { summaryEditPath } from "../routes/routePaths";
+import { scoreboardCellPath } from "../routes/routePaths";
 
 const LINK_CLASSES = `inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 font-medium text-primary underline ${FOCUS_RING_CLASSES}`;
 
@@ -16,7 +16,7 @@ interface EntryProps {
 
 function EntryValue({ gameId, round, row, editable }: EntryProps) {
   const { player, points } = row;
-  const href = summaryEditPath(gameId, player, round);
+  const href = scoreboardCellPath(gameId, player, round);
   if (!editable) return <span className="font-mono font-bold">{points ?? "—"}</span>;
   if (points === null) {
     return <Link to={href} aria-label={`Enter score for ${player}, Round ${round}`} className={LINK_CLASSES}>Enter score</Link>;

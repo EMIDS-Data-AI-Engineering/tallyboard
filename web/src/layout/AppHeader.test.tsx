@@ -22,12 +22,6 @@ describe("AppHeader", () => {
     expect(screen.getByRole("banner").textContent).toContain("Tallyboard");
   });
 
-  it("New game link points to /games/new", async () => {
-    await renderHeader();
-
-    expect(screen.getByRole("link", { name: "New game" }).getAttribute("href")).toBe("/games/new");
-  });
-
   it("has no axe violations", async () => {
     const { axe } = await import("jest-axe");
     const { container } = await renderHeader();

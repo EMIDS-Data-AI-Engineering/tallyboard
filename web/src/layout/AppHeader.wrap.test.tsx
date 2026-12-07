@@ -8,12 +8,11 @@ afterEach(cleanup);
 const headerRow = () => screen.getByRole("banner").firstElementChild as HTMLElement;
 
 describe("AppHeader responsive row", () => {
-  it("AC1 wraps the brand and New game link with a gap instead of colliding at 320px", async () => {
+  it("AC1 wraps the header row with a gap instead of colliding at 320px", async () => {
     await renderAt("/");
 
     for (const expected of ["flex", "flex-wrap", "gap-3"]) expect(headerRow().classList.contains(expected)).toBe(true);
     expect(screen.getByRole("link", { name: "Tallyboard" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "New game" })).toBeTruthy();
   });
 
   it("AC3 keeps the header row capped at max-w-content and centred on wide screens", async () => {
